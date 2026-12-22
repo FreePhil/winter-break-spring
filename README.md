@@ -1,20 +1,12 @@
 # Day 09 · Turn a relationship into a loan
 
-**Exercise** · Week 2 · 3 hours · [Course guide](GUIDE.md)
+**Reference solution** · Week 2 · 3 hours · [Course guide](GUIDE.md)
 
 Where should borrowing dates live if the same student borrows the same copy twice?
 
 Prerequisite — the concepts from `day-08/book-authors`. By the end, demonstrate the behavior in `MappingIT` and explain the result.
 
-1. Save any work from the previous day. From the repository root, start a personal branch for this lesson. If it already exists, switch to it directly.
-
-```sh
-git switch day-09/loan-history
-git switch -c student/day-09
-./mvnw -v
-```
-
-2. Read the named test and run it before editing. A failing starter is expected. Use the [setup and troubleshooting guide](GUIDE.md) if the toolchain fails. Windows users should substitute `.\mvnw.cmd` for `./mvnw`.
+Check out `git switch day-09/loan-history-solution` from a clean tree. To inspect the changes without switching, run `git diff day-09/loan-history day-09/loan-history-solution -- src pom.xml library.http`. Windows uses `.\mvnw.cmd` instead of `./mvnw`.
 
 ## Understand the design · 30 min
 
@@ -78,18 +70,16 @@ The focused check and full build must both pass. Read the assertion values in [M
 
 Why avoid a unique key on just member_id and copy_id?
 
-- [ ] I can explain the result in my own words.
-- [ ] I added a test or demonstration beyond the supplied case.
-- [ ] The full build passes and I have saved my work.
+**Answer** — A later loan by the same user for that copy would collide with its own history.
 
-```sh
-git status
-git add src
-git add -u
-git commit -m "Complete day 09"
-git diff HEAD day-09/loan-history-solution -- src pom.xml library.http
+Inspect [the change](src/main/java/com/example/library/entity/Loan.java). The relevant excerpt is shown below.
+
+```java
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    public Long id;
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "member_id")
+    public User member;
 ```
-
-Stage any new source files with `git add src` before committing. Check the solution README for the review answer.
 
 [Further reading](https://docs.spring.io/spring-data/jpa/reference/jpa/query-methods.html) · Next lesson — `git switch day-10/flyway`

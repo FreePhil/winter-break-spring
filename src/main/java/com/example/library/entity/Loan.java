@@ -8,7 +8,7 @@ import jakarta.persistence.*;
 public class Loan {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     public Long id;
-    // TODO Map the borrower relationship.
+    @ManyToOne(optional = false)
     @JoinColumn(name = "member_id")
     public User member;
     @ManyToOne(optional = false)

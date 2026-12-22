@@ -1,20 +1,12 @@
 # Day 19 · Verify a complete workflow over HTTP
 
-**Exercise** · Week 4 · 3 hours · [Course guide](GUIDE.md)
+**Reference solution** · Week 4 · 3 hours · [Course guide](GUIDE.md)
 
 What can a real port reveal that a mock cannot?
 
 Prerequisite — the concepts from `day-18/authorization`. By the end, demonstrate the behavior in `WorkflowIT` and explain the result.
 
-1. Save any work from the previous day. From the repository root, start a personal branch for this lesson. If it already exists, switch to it directly.
-
-```sh
-git switch day-19/api-workflow
-git switch -c student/day-19
-./mvnw -v
-```
-
-2. Read the named test and run it before editing. A failing starter is expected. Use the [setup and troubleshooting guide](GUIDE.md) if the toolchain fails. Windows users should substitute `.\mvnw.cmd` for `./mvnw`.
+Check out `git switch day-19/api-workflow-solution` from a clean tree. To inspect the changes without switching, run `git diff day-19/api-workflow day-19/api-workflow-solution -- src pom.xml library.http`. Windows uses `.\mvnw.cmd` instead of `./mvnw`.
 
 ## Understand the design · 30 min
 
@@ -78,18 +70,16 @@ The focused check and full build must both pass. Read the assertion values in [W
 
 Why avoid assuming the first generated ID equals one?
 
-- [ ] I can explain the result in my own words.
-- [ ] I added a test or demonstration beyond the supplied case.
-- [ ] The full build passes and I have saved my work.
+**Answer** — Sequences can advance even when transactions roll back. A test should use the actual response.
 
-```sh
-git status
-git add src
-git add -u
-git commit -m "Complete day 19"
-git diff HEAD day-19/api-workflow-solution -- src pom.xml library.http
+Inspect [the change](src/test/java/com/example/library/WorkflowIT.java). The relevant excerpt is shown below.
+
+```java
+        String path = "loans/" + loan.get("id").asLong();
+        send("PUT", path + "/return", "lee", "", 403);
+        send("PUT", path + "/return", "sam", "", 200);
+        send("PUT", path + "/return", "sam", "", 409);
+        assertTrue(send("GET", "loans/me", "sam", "", 200).contains("returnedAt"));
 ```
-
-Stage any new source files with `git add src` before committing. Check the solution README for the review answer.
 
 [Further reading](https://www.jacoco.org/jacoco/trunk/doc/maven.html) · Next lesson — `git switch day-20/final-challenge`

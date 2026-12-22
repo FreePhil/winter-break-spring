@@ -37,7 +37,7 @@ class WorkflowIT extends Database {
         var loan = json.readTree(send("POST", "loans?copyId=" + copy, "sam", "", 200));
         String path = "loans/" + loan.get("id").asLong();
         send("PUT", path + "/return", "lee", "", 403);
-        // TODO Return as the owner and check success.
+        send("PUT", path + "/return", "sam", "", 200);
         send("PUT", path + "/return", "sam", "", 409);
         assertTrue(send("GET", "loans/me", "sam", "", 200).contains("returnedAt"));
     }

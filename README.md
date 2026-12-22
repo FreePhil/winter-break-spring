@@ -1,54 +1,66 @@
-# Day 01 · A book with a valid title
+# Day 02 · Replace a hard-coded dependency
 
-**Reference solution** · Week 1 · 3 hours · [Course guide](GUIDE.md)
+**Exercise** · Week 1 · 3 hours · [Course guide](GUIDE.md)
 
-How can two classmates run the same tests without installing Maven globally?
+How can a test search books that are absent from the sample catalog?
 
-Prerequisite — basic Java, OOP and SQL. By the end, demonstrate the behavior in `BookTest` and explain the result.
+Prerequisite — the concepts from `day-01/maven-basics`. By the end, demonstrate the behavior in `BookServiceTest` and explain the result.
 
-Check out `git switch day-01/maven-basics-solution` from a clean tree. To inspect the changes without switching, run `git diff day-01/maven-basics day-01/maven-basics-solution -- src pom.xml library.http`. Windows uses `.\mvnw.cmd` instead of `./mvnw`.
+1. Save any work from the previous day. From the repository root, start a personal branch for this lesson. If it already exists, switch to it directly.
+
+```sh
+git switch day-02/dependency-injection
+git switch -c student/day-02
+./mvnw -v
+```
+
+2. Read the named test and run it before editing. A failing starter is expected. Use the [setup and troubleshooting guide](GUIDE.md) if the toolchain fails. Windows users should substitute `.\mvnw.cmd` for `./mvnw`.
 
 ## Understand the design · 30 min
 
-The wrapper selects Maven. The POM selects dependencies and the Java release. Maven compiles production classes before test classes. A record’s compact constructor can reject invalid input before the generated fields are assigned.
+A service that constructs its own repository chooses both the search algorithm and storage. An interface separates these responsibilities. Constructor injection lets the caller select the implementation and keeps the field final. This is dependency inversion in practice.
 
 ```mermaid
 flowchart LR
-LibraryApplication --> BookService --> MemoryCatalog --> Book
+Main --> BookService --> Catalog
+MemoryCatalog -. implements .-> Catalog
+Mock -. implements .-> Catalog
 ```
 
 ## Guided build · 60 min
 
-Production code starts in `src/main/java/com/example/library`. The tests mirror that root under `src/test/java`. Compare the new scaffolding with yesterday’s solution using Git. Read [the executable example](src/test/java/com/example/library/BookTest.java) before opening the implementation.
+Production code starts in `src/main/java/com/example/library`. The tests mirror that root under `src/test/java`. Compare the new scaffolding with yesterday’s solution using Git. Read [the executable example](src/test/java/com/example/library/BookServiceTest.java) before opening the implementation.
 
-1. Open pom.xml and locate java.version and the test dependency. Run the failing test and read the expected and actual values.
-2. In entity/Book.java reject null or blank input with IllegalArgumentException. Strip surrounding whitespace before the constructor finishes.
+1. Compare yesterday’s service with repository/Catalog.java. Find the only method that the search needs.
+2. Pass the constructor argument into the field in service/BookService.java. Follow the production wiring in LibraryApplication and compare it with mock and when in the test.
 3. Predict the observable result before you run the focused check. Use a breakpoint at the changed line and inspect the input and output. Record one observation that confirms or contradicts your prediction.
 
 
-### Build the first program
+### Rebuild the feature from the previous checkpoint
 
 The starter supplies scaffolding. Use this sequence to understand each file or reconstruct it yourself.
 
-[Book](src/main/java/com/example/library/entity/Book.java) → [MemoryCatalog](src/main/java/com/example/library/repository/MemoryCatalog.java) → [BookService](src/main/java/com/example/library/service/BookService.java) → [LibraryApplication](src/main/java/com/example/library/LibraryApplication.java)
+[Catalog](src/main/java/com/example/library/repository/Catalog.java) → [MemoryCatalog](src/main/java/com/example/library/repository/MemoryCatalog.java) → [BookService](src/main/java/com/example/library/service/BookService.java) → [LibraryApplication](src/main/java/com/example/library/LibraryApplication.java)
 
-1. Create the record with a title component.
-2. Build two examples in an immutable list.
-3. Stream that list and filter titles by a lowercase query.
-4. Call the search from main and print the result.
+Compare the supplied changes with `git diff day-01/maven-basics-solution day-02/dependency-injection -- pom.xml src`.
 
-**Expected result** — Dune appears when you search for du. Emma does not.
+1. Extract all() into a one-method interface.
+2. Make the memory adapter implement it.
+3. Move object construction into main.
+4. Supply a different catalog in the test and verify the interaction.
 
-**Experiment** — Change the query to an empty string and predict the list size.
+**Expected result** — A test-only title can be found even though it never appears in MemoryCatalog.
+
+**Experiment** — Try an empty repository with () -> List.of().
 
 ## Independent practice · 45 min
 
-Run LibraryApplication and trace the two sample titles through the stream. Add a test for null and another for a title containing an internal space.
+Stub an empty catalog, then two matching titles. Verify that one search consults the catalog once. Try replacing the mock with a lambda.
 
 ## Verification
 
 ```sh
-./mvnw "-Dtest=BookTest" test
+./mvnw "-Dtest=BookServiceTest" test
 ```
 
 Run the full build first.
@@ -59,24 +71,26 @@ java -cp target/classes com.example.library.LibraryApplication
 ```
 The process should exit normally.
 
-The focused check and full build must both pass. Read the assertion values in [BookTest](src/test/java/com/example/library/BookTest.java) and confirm the result with a second input. Spend about 30 minutes on tests and 15 on review on regular lesson days.
+The focused check and full build must both pass. Read the assertion values in [BookServiceTest](src/test/java/com/example/library/BookServiceTest.java) and confirm the result with a second input. Spend about 30 minutes on tests and 15 on review on regular lesson days.
 
-**Troubleshooting** — A null check must run before isBlank. Short-circuit OR prevents a null dereference.
+**Troubleshooting** — Creating a new MemoryCatalog inside the service bypasses the stub and breaks the test.
 
 ## Review
 
-Why use strip instead of removing every space?
+Does constructor injection require Spring?
 
-**Answer** — Internal spaces belong to the title. Only leading and trailing whitespace is accidental.
+- [ ] I can explain the result in my own words.
+- [ ] I added a test or demonstration beyond the supplied case.
+- [ ] The full build passes and I have saved my work.
 
-Inspect [the change](src/main/java/com/example/library/entity/Book.java). The relevant excerpt is shown below.
-
-```java
-    public Book {
-        if (title == null || title.isBlank()) throw new IllegalArgumentException("Title required");
-        title = title.strip();
-    }
-}
+```sh
+git status
+git add src
+git add -u
+git commit -m "Complete day 02"
+git diff HEAD day-02/dependency-injection-solution -- src pom.xml library.http
 ```
 
-[Further reading](https://maven.apache.org/guides/introduction/introduction-to-the-lifecycle.html) · Next lesson — `git switch day-02/dependency-injection`
+Stage any new source files with `git add src` before committing. Check the solution README for the review answer.
+
+[Further reading](https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html) · Next lesson — `git switch day-03/spring-core`

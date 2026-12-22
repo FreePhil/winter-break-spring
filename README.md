@@ -1,28 +1,36 @@
-# Day 12 · Protect the last available copy
+# Day 13 · Separate JSON from the object graph
 
-**Reference solution** · Week 3 · 3 hours · [Course guide](GUIDE.md)
+**Exercise** · Week 3 · 3 hours · [Course guide](GUIDE.md)
 
-What if both borrowers read AVAILABLE before either writes?
+What would happen if every author serialized all their books recursively?
 
-Prerequisite — the concepts from `day-11/borrowing-tdd`. By the end, demonstrate the behavior in `LoanIT` and explain the result.
+Prerequisite — the concepts from `day-12/transactions`. By the end, demonstrate the behavior in `CatalogTest` and explain the result.
 
-Check out `git switch day-12/transactions-solution` from a clean tree. To inspect the changes without switching, run `git diff day-12/transactions day-12/transactions-solution -- src pom.xml library.http`. Windows uses `.\mvnw.cmd` instead of `./mvnw`.
+1. Save any work from the previous day. From the repository root, start a personal branch for this lesson. If it already exists, switch to it directly.
+
+```sh
+git switch day-13/dto-validation
+git switch -c student/day-13
+./mvnw -v
+```
+
+2. Read the named test and run it before editing. A failing starter is expected. Use the [setup and troubleshooting guide](GUIDE.md) if the toolchain fails. Windows users should substitute `.\mvnw.cmd` for `./mvnw`.
 
 ## Understand the design · 30 min
 
-A Spring proxy opens a transaction around a public service call. A row lock serializes conflicting readers until commit. Locking the member first protects the loan limit and locking the copy next protects inventory. An unchecked exception rolls back the unit of work.
+Records define small request and response shapes. Validation checks request structure before business logic runs. Mapping inside a transaction lets Hibernate load associations before the context closes. The response contains author names and available copy IDs, without recursive links.
 
 ```mermaid
 flowchart LR
-Borrow --> MemberLock --> CopyLock --> Check --> Commit
+JSON --> ValidatedInput --> CatalogService --> View --> JSON
 ```
 
 ## Guided build · 60 min
 
-Production code starts in `src/main/java/com/example/library`. The tests mirror that root under `src/test/java`. Compare the new scaffolding with yesterday’s solution using Git. Read [the executable example](src/test/java/com/example/library/LoanIT.java) before opening the implementation.
+Production code starts in `src/main/java/com/example/library`. The tests mirror that root under `src/test/java`. Compare the new scaffolding with yesterday’s solution using Git. Read [the executable example](src/test/java/com/example/library/CatalogTest.java) before opening the implementation.
 
-1. Trace the two worker threads and their gate. Locate findLockedByUsername and findLockedById. Compare the SQL with yesterday’s selects.
-2. In service/LoanService.java mark the copy BORROWED in the transaction before persisting the loan. Run both integration tests.
+1. Read Input and View. Run library.http in order using returned IDs. Try an empty authorIds array and expect 400.
+2. In service/CatalogService.java include only AVAILABLE copies in the response. Follow the stream from entity to ID.
 3. Predict the observable result before you run the focused check. Use a breakpoint at the changed line and inspect the input and output. Record one observation that confirms or contradicts your prediction.
 
 
@@ -30,27 +38,28 @@ Production code starts in `src/main/java/com/example/library`. The tests mirror 
 
 The starter supplies scaffolding. Use this sequence to understand each file or reconstruct it yourself.
 
-[UserRepository](src/main/java/com/example/library/repository/UserRepository.java) → [BookCopyRepository](src/main/java/com/example/library/repository/BookCopyRepository.java) → [LoanService](src/main/java/com/example/library/service/LoanService.java) → [LoanIT](src/test/java/com/example/library/LoanIT.java)
+[BookController](src/main/java/com/example/library/controller/BookController.java) → [CatalogService](src/main/java/com/example/library/service/CatalogService.java) → [CatalogTest](src/test/java/com/example/library/CatalogTest.java)
 
-Compare the supplied changes with `git diff day-11/borrowing-tdd-solution day-12/transactions -- pom.xml src`.
+Compare the supplied changes with `git diff day-12/transactions-solution day-13/dto-validation -- pom.xml src`.
 
-1. Add database locks to the two lookup methods.
-2. Call them inside one transaction in a consistent order.
-3. Keep policy checks before writes.
-4. Make a two-thread test wait at a gate so either borrower might win.
+1. Define request records with constraints.
+2. Apply @Valid to request bodies.
+3. Resolve author IDs inside the transaction.
+4. Build response records containing simple values.
+5. Exclude unavailable copies before collecting IDs.
 
-**Expected result** — One worker succeeds and one reports Unavailable. A separate forced exception restores both tables.
+**Expected result** — A book with only a borrowed copy has an empty availableCopies list.
 
-**Experiment** — Run the race three times. Assert the number of winners rather than a specific username.
+**Experiment** — Submit a request containing an unknown field and observe the mapper configuration.
 
 ## Independent practice · 45 min
 
-Force a failure after the insert inside the outer transaction. Query the loan and inventory in a fresh transaction. Explain why the unique index is a second line of defense.
+Add one available and one retired copy to the unit test. Check the exact returned IDs. Try removing an author still linked to a book.
 
 ## Verification
 
 ```sh
-./mvnw "-Dit.test=LoanIT" verify
+./mvnw "-Dtest=CatalogTest" test
 ```
 
 Run the full build first. For manual requests start the development database. Integration tests run independently of Compose.
@@ -62,24 +71,26 @@ java -jar target/library-1.0.0.jar --spring.profiles.active=dev --server.address
 ```
 Open library.http and execute the requests in order. Substitute actual IDs from the responses. Stop the server with Ctrl+C. Run `docker compose stop db` after the lab.
 
-The focused check and full build must both pass. Read the assertion values in [LoanIT](src/test/java/com/example/library/LoanIT.java) and confirm the result with a second input. Spend about 30 minutes on tests and 15 on review on regular lesson days.
+The focused check and full build must both pass. Read the assertion values in [CatalogTest](src/test/java/com/example/library/CatalogTest.java) and confirm the result with a second input. Spend about 30 minutes on tests and 15 on review on regular lesson days.
 
-**Troubleshooting** — Never make the race test itself transactional. Worker threads cannot see uncommitted setup data.
+**Troubleshooting** — An empty authors array fails validation. A nonexistent author ID passes structural validation and fails lookup.
 
 ## Review
 
-Why is a Java synchronized block insufficient across two servers?
+Why keep a DTO when it repeats some entity fields?
 
-**Answer** — Each process owns different monitors. Both applications share the database lock manager.
+- [ ] I can explain the result in my own words.
+- [ ] I added a test or demonstration beyond the supplied case.
+- [ ] The full build passes and I have saved my work.
 
-Inspect [the change](src/main/java/com/example/library/service/LoanService.java). The relevant excerpt is shown below.
-
-```java
-        var today = LocalDate.now(clock);
-        rules.check(member, copy, loans.findByMemberAndReturnedAtIsNull(member), today);
-        copy.state = BookCopy.State.BORROWED;
-        return loans.save(new Loan(member, copy, today, rules.loanDurationDays()));
-    }
+```sh
+git status
+git add src
+git add -u
+git commit -m "Complete day 13"
+git diff HEAD day-13/dto-validation-solution -- src pom.xml library.http
 ```
 
-[Further reading](https://docs.spring.io/spring-framework/reference/data-access/transaction.html) · Next lesson — `git switch day-13/dto-validation`
+Stage any new source files with `git add src` before committing. Check the solution README for the review answer.
+
+[Further reading](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-validation.html) · Next lesson — `git switch day-14/rest-errors`

@@ -2,3 +2,21 @@
 
 ### Search
 GET {{base}}/books?q=du
+
+### Create author
+POST {{base}}/authors
+Content-Type: application/json
+
+{"name":"Frank Herbert"}
+
+### Substitute the returned author ID
+POST {{base}}/books
+Content-Type: application/json
+
+{"title":"Dune","isbn":"9780441172719","authorIds":[1]}
+
+### Substitute the returned book ID
+POST {{base}}/copies
+Content-Type: application/json
+
+{"bookId":1,"barcode":"DUNE-1"}

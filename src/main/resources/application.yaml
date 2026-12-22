@@ -11,3 +11,8 @@ spring:
       ddl-auto: validate
   flyway:
     enabled: true
+library:
+  borrowing:
+    max-active-loans: 5
+    loan-duration-days: 14
+    block-on-overdue: true

@@ -1,20 +1,12 @@
 # Day 04 · From manual configuration to Boot
 
-**Exercise** · Week 1 · 3 hours · [Course guide](GUIDE.md)
+**Reference solution** · Week 1 · 3 hours · [Course guide](GUIDE.md)
 
 Can we remove the two factory methods without losing the object graph?
 
 Prerequisite — the concepts from `day-03/spring-core`. By the end, demonstrate the behavior in `BootTest` and explain the result.
 
-1. Save any work from the previous day. From the repository root, start a personal branch for this lesson. If it already exists, switch to it directly.
-
-```sh
-git switch day-04/spring-boot
-git switch -c student/day-04
-./mvnw -v
-```
-
-2. Read the named test and run it before editing. A failing starter is expected. Use the [setup and troubleshooting guide](GUIDE.md) if the toolchain fails. Windows users should substitute `.\mvnw.cmd` for `./mvnw`.
+Check out `git switch day-04/spring-boot-solution` from a clean tree. To inspect the changes without switching, run `git diff day-04/spring-boot day-04/spring-boot-solution -- src pom.xml library.http`. Windows uses `.\mvnw.cmd` instead of `./mvnw`.
 
 ## Understand the design · 30 min
 
@@ -79,18 +71,14 @@ The focused check and full build must both pass. Read the assertion values in [B
 
 Why does this application exit after startup?
 
-- [ ] I can explain the result in my own words.
-- [ ] I added a test or demonstration beyond the supplied case.
-- [ ] The full build passes and I have saved my work.
+**Answer** — No web server or other long-running task keeps the JVM alive. The context still starts and resolves the beans.
 
-```sh
-git status
-git add src
-git add -u
-git commit -m "Complete day 04"
-git diff HEAD day-04/spring-boot-solution -- src pom.xml library.http
+Inspect [the change](src/main/resources/application.yaml). The relevant excerpt is shown below.
+
+```yaml
+spring:
+  application:
+    name: library
 ```
-
-Stage any new source files with `git add src` before committing. Check the solution README for the review answer.
 
 [Further reading](https://docs.spring.io/spring-boot/reference/using/auto-configuration.html) · Next lesson — `git switch day-05/spring-web-mvc`

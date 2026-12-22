@@ -1,5 +1,7 @@
 # Day 15 · Refactor without changing behavior
 
+[VS Code setup and extensions](#visual-studio-code)
+
 **Reference solution** · Week 3 · 3 hours · [Course guide](GUIDE.md)
 
 What files change together when a new lending rule arrives?
@@ -25,7 +27,7 @@ loan --> user
 Production code starts in `src/main/java/com/example/library`. The tests mirror that root under `src/test/java`. Compare the new scaffolding with yesterday’s solution using Git. Read [the executable example](src/test/java/com/example/library/CatalogTest.java) before opening the implementation.
 
 1. Use git diff HEAD~1 HEAD --stat to see the move. Run yesterday’s tests before editing. Look for the final service left in the old package.
-2. Use IntelliJ Refactor → Move to place CatalogService in com.example.library.book. Update production and test imports. Restore the package assertion in the supplied architecture check by making the move.
+2. Move CatalogService.java into the book folder in VS Code Explorer or use IntelliJ Refactor → Move. Check that the package declaration is com.example.library.book. Update production and test imports. Restore the package assertion in the supplied architecture check by making the move.
 3. Predict the observable result before you run the focused check. Use a breakpoint at the changed line and inspect the input and output. Record one observation that confirms or contradicts your prediction.
 
 
@@ -79,3 +81,23 @@ Why keep LibraryApplication above every feature?
 The service now shares a package with BookController. The package assertion checks the destination while the mapping test protects behavior.
 
 [Further reading](https://docs.spring.io/spring-boot/reference/using/structuring-your-code.html) · Next lesson — `git switch day-16/basic-security`
+
+## Visual Studio Code
+
+Install [VS Code](https://code.visualstudio.com/download). Open **Extensions** with Ctrl+Shift+X (Cmd+Shift+X on macOS). Start with the Java pack. Add the other extensions as you reach the relevant lessons.
+
+| Extension | When to install | What you can do |
+|---|---|---|
+| [Extension Pack for Java](https://marketplace.visualstudio.com/items?itemName=vscjava.vscode-java-pack) | Day 1 | Import Maven projects, debug Java and run JUnit tests. |
+| [Spring Boot Extension Pack](https://marketplace.visualstudio.com/items?itemName=vmware.vscode-boot-dev-pack) | Day 4 | Navigate Spring beans and launch apps from the Boot dashboard. |
+| [REST Client](https://marketplace.visualstudio.com/items?itemName=humao.rest-client) | Day 5 | Send requests from `library.http` and inspect responses. |
+| [Container Tools](https://marketplace.visualstudio.com/items?itemName=ms-azuretools.vscode-containers) | Optional from day 6 | Inspect the database container and its logs. Docker must also be running. |
+| [YAML](https://marketplace.visualstudio.com/items?itemName=redhat.vscode-yaml) | Optional from day 4 | Check indentation and syntax in `application.yaml`. |
+| [PostgreSQL](https://marketplace.visualstudio.com/items?itemName=ms-ossdata.vscode-pgsql) | Optional from day 6 | Explore tables and run SQL against the local development database. |
+| [GitLens](https://marketplace.visualstudio.com/items?itemName=eamodio.gitlens) | Optional | Compare your changes with a solution branch and explore commit history. |
+
+1. Switch to a lesson branch before opening the project. The `main` branch contains the course guide. Each lesson contains its own `pom.xml`.
+2. Choose **File → Open Folder** and select the folder containing `pom.xml`, or run `code .` from that folder. Allow the Java extension to import the project. If VS Code asks to synchronize Maven changes after a branch switch, accept.
+3. In the Command Palette, run **Java: Configure Java Runtime** and check that the project uses JDK 25. In **Terminal → New Terminal**, run `.\mvnw.cmd -v` on Windows or `./mvnw -v` on macOS and Linux. Confirm that Maven also reports Java 25.
+4. Use the **Testing** view to run or debug individual JUnit tests. For the complete build, run `.\mvnw.cmd clean verify` or `./mvnw clean verify` in the terminal. Start Docker first from day 6 onward.
+5. From day 5, start the server as described in the lesson. Open `library.http` and click **Send Request** above a request. Run requests in order and substitute the IDs returned by the server.

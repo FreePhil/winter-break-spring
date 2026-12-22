@@ -3,7 +3,11 @@ package com.example.library;
 import com.example.library.entity.Author;
 import com.example.library.entity.Book;
 import com.example.library.entity.BookCopy;
+import com.example.library.entity.Loan;
+import com.example.library.entity.User;
 import com.example.library.repository.BookRepository;
+import com.example.library.repository.LoanRepository;
+import java.time.*;
 import java.util.*;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -45,5 +49,18 @@ class MappingIT extends Database {
         em.flush();
         em.clear();
         assertEquals(1, em.find(Author.class, frank.id).books.size());
+    }
+
+    @Test void preservesHistory(@Autowired LoanRepository loans) {
+        var copy = new BookCopy(books.save(new Book("isbn4", "Emma")), "copy2");
+        var member = new User("alice", "unused", "STUDENT");
+        em.persist(member);
+        em.persist(copy);
+        var loan = loans.save(new Loan(member, copy, LocalDate.now(), 14));
+        loan.returnedAt = LocalDate.now();
+        em.flush();
+        em.clear();
+        assertEquals(1, loans.findByMemberUsername("alice").size());
+        assertTrue(loans.findByMemberAndReturnedAtIsNull(member).isEmpty());
     }
 }

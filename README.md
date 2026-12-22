@@ -1,29 +1,36 @@
-# Day 08 · Map shared authors and physical copies
+# Day 09 · Turn a relationship into a loan
 
-**Reference solution** · Week 2 · 3 hours · [Course guide](GUIDE.md)
+**Exercise** · Week 2 · 3 hours · [Course guide](GUIDE.md)
 
-How can three people write one book and one person write several books?
+Where should borrowing dates live if the same student borrows the same copy twice?
 
-Prerequisite — the concepts from `day-07/jpa-basics`. By the end, demonstrate the behavior in `MappingIT` and explain the result.
+Prerequisite — the concepts from `day-08/book-authors`. By the end, demonstrate the behavior in `MappingIT` and explain the result.
 
-Check out `git switch day-08/book-authors-solution` from a clean tree. To inspect the changes without switching, run `git diff day-08/book-authors day-08/book-authors-solution -- src pom.xml library.http`. Windows uses `.\mvnw.cmd` instead of `./mvnw`.
+1. Save any work from the previous day. From the repository root, start a personal branch for this lesson. If it already exists, switch to it directly.
+
+```sh
+git switch day-09/loan-history
+git switch -c student/day-09
+./mvnw -v
+```
+
+2. Read the named test and run it before editing. A failing starter is expected. Use the [setup and troubleshooting guide](GUIDE.md) if the toolchain fails. Windows users should substitute `.\mvnw.cmd` for `./mvnw`.
 
 ## Understand the design · 30 min
 
-Book owns the join table. Author.books names the owning Java field via mappedBy. A copy has its own barcode and one book foreign key. Removing a join row must preserve a shared author. Avoid cascading REMOVE across authors.
+A direct join cannot conveniently represent two separate events with independent dates. Loan has its own ID, two many-to-one associations and a nullable returnedAt. A return closes an event. History keeps both rows.
 
 ```mermaid
 flowchart LR
-Book --> BookAuthor --> Author
-Book --> BookCopy
+User --> Loan --> BookCopy --> Book
 ```
 
 ## Guided build · 60 min
 
 Production code starts in `src/main/java/com/example/library`. The tests mirror that root under `src/test/java`. Compare the new scaffolding with yesterday’s solution using Git. Read [the executable example](src/test/java/com/example/library/MappingIT.java) before opening the implementation.
 
-1. Sketch book_id and author_id as the join key. Inspect the BookCopy foreign key and the inverse Book.copies collection.
-2. In entity/Author.java point mappedBy to the collection on Book. Inspect @JoinTable on the owning side. Flush and clear before traversing the inverse side.
+1. Trace member_id and copy_id from entity/Loan.java. Read the two query names in LoanRepository and predict which rows each returns.
+2. Map the member through @ManyToOne(optional = false) with @JoinColumn. Run preservesHistory and explain the difference between a history query and an active query.
 3. Predict the observable result before you run the focused check. Use a breakpoint at the changed line and inspect the input and output. Record one observation that confirms or contradicts your prediction.
 
 
@@ -31,24 +38,22 @@ Production code starts in `src/main/java/com/example/library`. The tests mirror 
 
 The starter supplies scaffolding. Use this sequence to understand each file or reconstruct it yourself.
 
-[Author](src/main/java/com/example/library/entity/Author.java) → [Book](src/main/java/com/example/library/entity/Book.java) → [BookCopy](src/main/java/com/example/library/entity/BookCopy.java) → [MappingIT](src/test/java/com/example/library/MappingIT.java)
+[User](src/main/java/com/example/library/entity/User.java) → [Loan](src/main/java/com/example/library/entity/Loan.java) → [LoanRepository](src/main/java/com/example/library/repository/LoanRepository.java) → [MappingIT](src/test/java/com/example/library/MappingIT.java)
 
-Compare the supplied changes with `git diff day-07/jpa-basics-solution day-08/book-authors -- pom.xml src`.
+Compare the supplied changes with `git diff day-08/book-authors-solution day-09/loan-history -- pom.xml src`.
 
-1. Create the author entity first.
-2. Add the owning set and name both join columns on Book.
-3. Refer back from Author.
-4. Add a many-to-one book field on BookCopy.
-5. Save both endpoints before creating links.
-6. Flush and reload.
+1. Store credentials and role on a member row.
+2. Map a new loan to an existing member and copy.
+3. Calculate the due date from a supplied date.
+4. Define separate repository methods for active loans and history.
 
-**Expected result** — The first book has three authors and one copy. One author still has a second book after the link is removed.
+**Expected result** — After return, the history contains one loan and the active result is empty.
 
-**Experiment** — Count inserts into book_author in the SQL log.
+**Experiment** — Add a second copy of the same book and verify the copy IDs differ.
 
 ## Independent practice · 45 min
 
-Add a repository query to find books by author ID. Check three authors, a shared author and removal from just one book. Inspect SQL after mutating only the inverse side.
+Insert a second loan after return. Assert two historical rows and exactly one active row. Add another borrower to ensure the first query cannot leak records.
 
 ## Verification
 
@@ -67,22 +72,24 @@ Open library.http and execute the requests in order. Substitute actual IDs from 
 
 The focused check and full build must both pass. Read the assertion values in [MappingIT](src/test/java/com/example/library/MappingIT.java) and confirm the result with a second input. Spend about 30 minutes on tests and 15 on review on regular lesson days.
 
-**Troubleshooting** — mappedBy uses the Java attribute name, not a column name. Lazy collections require an open persistence context.
+**Troubleshooting** — A returned loan stays in the database. Filter by returnedAtIsNull rather than deleting it.
 
 ## Review
 
-Why does changing the inverse side alone lose an association?
+Why avoid a unique key on just member_id and copy_id?
 
-**Answer** — Hibernate writes join rows from the owning collection. Keep both Java collections synchronized if you read them before reloading.
+- [ ] I can explain the result in my own words.
+- [ ] I added a test or demonstration beyond the supplied case.
+- [ ] The full build passes and I have saved my work.
 
-Inspect [the change](src/main/java/com/example/library/entity/Author.java). The relevant excerpt is shown below.
-
-```java
-    @Column(nullable = false)
-    public String name;
-    @ManyToMany(mappedBy = "authors")
-    public Set<Book> books = new LinkedHashSet<>();
-
+```sh
+git status
+git add src
+git add -u
+git commit -m "Complete day 09"
+git diff HEAD day-09/loan-history-solution -- src pom.xml library.http
 ```
 
-[Further reading](https://jakarta.ee/specifications/persistence/) · Next lesson — `git switch day-09/loan-history`
+Stage any new source files with `git add src` before committing. Check the solution README for the review answer.
+
+[Further reading](https://docs.spring.io/spring-data/jpa/reference/jpa/query-methods.html) · Next lesson — `git switch day-10/flyway`

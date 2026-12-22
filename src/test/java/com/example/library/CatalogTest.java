@@ -13,10 +13,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import static org.mockito.Mockito.*;
 class CatalogTest {
-    @Test void serviceLivesWithBooks() {
-        assertEquals("com.example.library.book", CatalogService.class.getPackageName());
-    }
-
     @Test void mapsOnlyAvailableCopies() {
         var books = mock(BookRepository.class);
         var book = new Book("1", "Dune");

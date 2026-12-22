@@ -1,31 +1,36 @@
-# Day 15 · Refactor without changing behavior
+# Day 16 · Authenticate an HTTP request
 
-**Reference solution** · Week 3 · 3 hours · [Course guide](GUIDE.md)
+**Exercise** · Week 4 · 3 hours · [Course guide](GUIDE.md)
 
-What files change together when a new lending rule arrives?
+What happens before DispatcherServlet sees a protected request?
 
-Prerequisite — the concepts from `day-14/rest-errors`. By the end, demonstrate the behavior in `CatalogTest` and explain the result.
+Prerequisite — the concepts from `day-15/feature-packages`. By the end, demonstrate the behavior in `SecurityIT` and explain the result.
 
-Check out `git switch day-15/feature-packages-solution` from a clean tree. To inspect the changes without switching, run `git diff day-15/feature-packages day-15/feature-packages-solution -- src pom.xml library.http`. Windows uses `.\mvnw.cmd` instead of `./mvnw`.
+1. Save any work from the previous day. From the repository root, start a personal branch for this lesson. If it already exists, switch to it directly.
+
+```sh
+git switch day-16/basic-security
+git switch -c student/day-16
+./mvnw -v
+```
+
+2. Read the named test and run it before editing. A failing starter is expected. Use the [setup and troubleshooting guide](GUIDE.md) if the toolchain fails. Windows users should substitute `.\mvnw.cmd` for `./mvnw`.
 
 ## Understand the design · 30 min
 
-Layer folders group technical roles. Feature folders keep a feature’s controller, service, model and repository close together. Java package boundaries affect imports and visibility. The application root still surrounds all scanned components.
+Security filters read the Basic credentials, invoke an authentication provider and place the result in a security context. The first matching authorization rule wins. Reads of the public catalog stay open. The teaching API requires X-Library on writes without a CSRF token and allows no cross-origin clients.
 
 ```mermaid
 flowchart LR
-LibraryApplication --> book
-LibraryApplication --> loan
-loan --> inventory --> book
-loan --> user
+HTTP --> Filters --> Authentication --> Authorization --> MVC
 ```
 
 ## Guided build · 60 min
 
-Production code starts in `src/main/java/com/example/library`. The tests mirror that root under `src/test/java`. Compare the new scaffolding with yesterday’s solution using Git. Read [the executable example](src/test/java/com/example/library/CatalogTest.java) before opening the implementation.
+Production code starts in `src/main/java/com/example/library`. The tests mirror that root under `src/test/java`. Compare the new scaffolding with yesterday’s solution using Git. Read [the executable example](src/test/java/com/example/library/SecurityIT.java) before opening the implementation.
 
-1. Use git diff HEAD~1 HEAD --stat to see the move. Run yesterday’s tests before editing. Look for the final service left in the old package.
-2. Use IntelliJ Refactor → Move to place CatalogService in com.example.library.book. Update production and test imports. Restore the package assertion in the supplied architecture check by making the move.
+1. Use the dev profile on localhost. Compare a public GET with a POST carrying X-Library but no credentials. Inspect WWW-Authenticate.
+2. In security/SecurityConfig.java allow anonymous GET requests for the book collection and details. Keep other routes authenticated. Use desk and demo for this local lab.
 3. Predict the observable result before you run the focused check. Use a breakpoint at the changed line and inspect the input and output. Record one observation that confirms or contradicts your prediction.
 
 
@@ -33,28 +38,27 @@ Production code starts in `src/main/java/com/example/library`. The tests mirror 
 
 The starter supplies scaffolding. Use this sequence to understand each file or reconstruct it yourself.
 
-[BookController](src/main/java/com/example/library/book/BookController.java) → [CatalogService](src/main/java/com/example/library/book/CatalogService.java) → [BookRepository](src/main/java/com/example/library/book/BookRepository.java) → [CatalogTest](src/test/java/com/example/library/CatalogTest.java)
+[SecurityConfig](src/main/java/com/example/library/security/SecurityConfig.java) → [SecurityIT](src/test/java/com/example/library/SecurityIT.java)
 
-Compare the supplied changes with `git diff day-14/rest-errors-solution day-15/feature-packages -- pom.xml src`.
+Compare the supplied changes with `git diff day-15/feature-packages-solution day-16/basic-security -- pom.xml src`.
 
-1. List all references to the catalog service.
-2. Move the implementation with IDE refactoring.
-3. Compare package and import changes in git diff.
-4. Rerun both mapping and API checks.
-5. Do not change the public endpoints.
+1. Provide a password encoder and a classroom user.
+2. Define a filter chain that permits catalog reads before the authenticated fallback.
+3. Enable HTTP Basic.
+4. Send the lab header for writes and compare anonymous and credentialed requests.
 
-**Expected result** — The package check and the original response mapping assertion both pass.
+**Expected result** — Anonymous search succeeds. Anonymous author creation gets 401 with the lab header. The desk account can create an author.
 
-**Experiment** — List the features that still depend on UserRepository.
+**Experiment** — Inspect the authentication challenge header with curl -i.
 
 ## Independent practice · 45 min
 
-Trace one dependency across features. Which public types could become package-private? Compare the HTTP response before and after moving code.
+Test a wrong password and a missing custom header separately. Observe 401 versus 403. Do not enable permissive CORS with this header-based design.
 
 ## Verification
 
 ```sh
-./mvnw "-Dtest=CatalogTest" test
+./mvnw "-Dit.test=SecurityIT" verify
 ```
 
 Run the full build first. For manual requests start the development database. Integration tests run independently of Compose.
@@ -66,16 +70,26 @@ java -jar target/library-1.0.0.jar --spring.profiles.active=dev --server.address
 ```
 Open library.http and execute the requests in order. Substitute actual IDs from the responses. Stop the server with Ctrl+C. Run `docker compose stop db` after the lab.
 
-The focused check and full build must both pass. Read the assertion values in [CatalogTest](src/test/java/com/example/library/CatalogTest.java) and confirm the result with a second input. Spend about 30 minutes on tests and 15 on review on regular lesson days.
+The focused check and full build must both pass. Read the assertion values in [SecurityIT](src/test/java/com/example/library/SecurityIT.java) and confirm the result with a second input. Spend about 30 minutes on tests and 15 on review on regular lesson days.
 
-**Troubleshooting** — A file move without a package declaration change leaves the old fully qualified class name.
+**Troubleshooting** — A missing CSRF token or X-Library header can cause a 403 before a credential check.
 
 ## Review
 
-Why keep LibraryApplication above every feature?
+Does Basic encrypt the password?
 
-**Answer** — Default scanning starts at that package and descends into subpackages. A sibling may be invisible.
+- [ ] I can explain the result in my own words.
+- [ ] I added a test or demonstration beyond the supplied case.
+- [ ] The full build passes and I have saved my work.
 
-The service now shares a package with BookController. The package assertion checks the destination while the mapping test protects behavior.
+```sh
+git status
+git add src
+git add -u
+git commit -m "Complete day 16"
+git diff HEAD day-16/basic-security-solution -- src pom.xml library.http
+```
 
-[Further reading](https://docs.spring.io/spring-boot/reference/using/structuring-your-code.html) · Next lesson — `git switch day-16/basic-security`
+Stage any new source files with `git add src` before committing. Check the solution README for the review answer.
+
+[Further reading](https://docs.spring.io/spring-security/reference/servlet/authentication/passwords/basic.html) · Next lesson — `git switch day-17/database-login`

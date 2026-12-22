@@ -24,7 +24,7 @@ class MappingIT extends Database {
 
     @Test void searchesIgnoringCase() {
         books.save(new Book("isbn1", "Dune"));
-        assertEquals(1, books.findByTitleContainingIgnoreCase("DU").size());
+        assertEquals(1, books.findByTitleContainingIgnoreCase("DU", org.springframework.data.domain.PageRequest.of(0,10)).size());
     }
 
     @Test void sharesAuthorsWithoutDeletingThem() {

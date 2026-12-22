@@ -32,7 +32,7 @@ public class CatalogService {
     }
 
     public List<View> search(String q, int page) {
-        return books.findByTitleContainingIgnoreCase(q)
+        return books.findByTitleContainingIgnoreCase(q, org.springframework.data.domain.PageRequest.of(page, 20, org.springframework.data.domain.Sort.by("id")))
             .stream().map(this::view).toList();
     }
 

@@ -1,3 +1,7 @@
 spring:
   application:
     name: library
+  datasource:
+    url: jdbc:postgresql://localhost:55432/library
+    username: library
+    password: local-only

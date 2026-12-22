@@ -1,6 +1,6 @@
 ## Prepare your machine
 
-1. Install a full JDK 25. Set JAVA_HOME to that JDK. Run `java -version`, `javac -version` and `git --version`. Open the repository root in IntelliJ IDEA, select JDK 25 and import pom.xml after switching to a lesson.
+1. Install a full JDK 25. Set JAVA_HOME to that JDK. Run `java -version`, `javac -version` and `git --version`. After switching to a lesson, open the folder containing `pom.xml` in VS Code or IntelliJ IDEA and select JDK 25.
 2. Start with a clean Git working tree. Commit your attempts on personal branches. Every new lab contains the previous solution or its working parts adapted to today’s design. You can start a new day without merging yesterday’s work.
 3. Use the checked-in Maven Wrapper. On Windows PowerShell use `.\mvnw.cmd` wherever this guide shows `./mvnw`. The first run needs internet access. The wrapper installs Maven 3.9.12 automatically.
 4. From day 6, start Docker Desktop in Linux container mode or Docker Engine with Compose. Check `docker info` and `docker compose version`. Tests use temporary PostgreSQL containers. Manual work uses a dedicated Compose service on 127.0.0.1 port 55432.
@@ -11,7 +11,7 @@
 | Symptom | First check |
 |---|---|
 | No POM on main | Switch to a day branch and open the project root again. |
-| Unsupported release | Compare the JVM in `./mvnw -v` with JAVA_HOME and IntelliJ's Maven runner. |
+| Unsupported release | Compare the JVM in `./mvnw -v` with JAVA_HOME and the JDK selected in your editor. |
 | Permission denied on mvnw | Run `chmod +x mvnw` on Unix. |
 | Container won't start | Verify Docker is running, Linux images are enabled and the PostgreSQL and Ryuk images can be pulled. |
 | Port already allocated | Stop the other course instance. Verify the 55432 mapping and use `docker compose ps`. |

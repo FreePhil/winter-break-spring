@@ -1,20 +1,12 @@
 # Day 14 · Make failures useful to clients
 
-**Exercise** · Week 3 · 3 hours · [Course guide](GUIDE.md)
+**Reference solution** · Week 3 · 3 hours · [Course guide](GUIDE.md)
 
 How can a client distinguish a missing resource from a business conflict?
 
 Prerequisite — the concepts from `day-13/dto-validation`. By the end, demonstrate the behavior in `ErrorsTest` and explain the result.
 
-1. Save any work from the previous day. From the repository root, start a personal branch for this lesson. If it already exists, switch to it directly.
-
-```sh
-git switch day-14/rest-errors
-git switch -c student/day-14
-./mvnw -v
-```
-
-2. Read the named test and run it before editing. A failing starter is expected. Use the [setup and troubleshooting guide](GUIDE.md) if the toolchain fails. Windows users should substitute `.\mvnw.cmd` for `./mvnw`.
+Check out `git switch day-14/rest-errors-solution` from a clean tree. To inspect the changes without switching, run `git diff day-14/rest-errors day-14/rest-errors-solution -- src pom.xml library.http`. Windows uses `.\mvnw.cmd` instead of `./mvnw`.
 
 ## Understand the design · 30 min
 
@@ -79,18 +71,16 @@ The focused check and full build must both pass. Read the assertion values in [E
 
 Why does an empty search return 200 while a missing ID returns 404?
 
-- [ ] I can explain the result in my own words.
-- [ ] I added a test or demonstration beyond the supplied case.
-- [ ] The full build passes and I have saved my work.
+**Answer** — A collection exists even when no elements match. A specific absent record has no representation.
 
-```sh
-git status
-git add src
-git add -u
-git commit -m "Complete day 14"
-git diff HEAD day-14/rest-errors-solution -- src pom.xml library.http
+Inspect [the change](src/main/java/com/example/library/exception/Errors.java). The relevant excerpt is shown below.
+
+```java
+public class Errors {
+    @ExceptionHandler(NoSuchElementException.class)
+    public ProblemDetail missing() { return ProblemDetail.forStatusAndDetail(org.springframework.http.HttpStatusCode.valueOf(404), "Record not found"); }
+
+    @ExceptionHandler(SecurityException.class)
 ```
-
-Stage any new source files with `git add src` before committing. Check the solution README for the review answer.
 
 [Further reading](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-rest-exceptions.html) · Next lesson — `git switch day-15/feature-packages`

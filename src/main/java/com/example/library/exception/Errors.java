@@ -8,7 +8,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 @RestControllerAdvice
 public class Errors {
     @ExceptionHandler(NoSuchElementException.class)
-    public ProblemDetail missing() { return ProblemDetail.forStatusAndDetail(org.springframework.http.HttpStatusCode.valueOf(400) /* TODO missing resource */, "Record not found"); }
+    public ProblemDetail missing() { return ProblemDetail.forStatusAndDetail(org.springframework.http.HttpStatusCode.valueOf(404), "Record not found"); }
 
     @ExceptionHandler(SecurityException.class)
     public ProblemDetail denied() { return ProblemDetail.forStatusAndDetail(org.springframework.http.HttpStatusCode.valueOf(403), "Different borrower"); }

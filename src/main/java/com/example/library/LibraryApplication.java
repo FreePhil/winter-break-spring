@@ -8,7 +8,7 @@ import org.springframework.context.annotation.*;
 @Configuration
 public class LibraryApplication {
     @Bean Catalog catalog() { return new MemoryCatalog(); }
-    /* TODO register factory */ BookService books(Catalog catalog) { return new BookService(catalog); }
+    @Bean BookService books(Catalog catalog) { return new BookService(catalog); }
 
     public static void main(String[] args) {
         try (var context = new AnnotationConfigApplicationContext(LibraryApplication.class)) {

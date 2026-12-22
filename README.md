@@ -1,20 +1,12 @@
 # Day 17 · Load identities from PostgreSQL
 
-**Exercise** · Week 4 · 3 hours · [Course guide](GUIDE.md)
+**Reference solution** · Week 4 · 3 hours · [Course guide](GUIDE.md)
 
 How can we verify a password without storing it in clear text?
 
 Prerequisite — the concepts from `day-16/basic-security`. By the end, demonstrate the behavior in `SecurityIT` and explain the result.
 
-1. Save any work from the previous day. From the repository root, start a personal branch for this lesson. If it already exists, switch to it directly.
-
-```sh
-git switch day-17/database-login
-git switch -c student/day-17
-./mvnw -v
-```
-
-2. Read the named test and run it before editing. A failing starter is expected. Use the [setup and troubleshooting guide](GUIDE.md) if the toolchain fails. Windows users should substitute `.\mvnw.cmd` for `./mvnw`.
+Check out `git switch day-17/database-login-solution` from a clean tree. To inspect the changes without switching, run `git diff day-17/database-login day-17/database-login-solution -- src pom.xml library.http`. Windows uses `.\mvnw.cmd` instead of `./mvnw`.
 
 ## Understand the design · 30 min
 
@@ -79,18 +71,16 @@ The focused check and full build must both pass. Read the assertion values in [S
 
 Why does encoding an existing hash break login?
 
-- [ ] I can explain the result in my own words.
-- [ ] I added a test or demonstration beyond the supplied case.
-- [ ] The full build passes and I have saved my work.
+**Answer** — The new hash would verify the previous encoded string instead of the user’s raw password.
 
-```sh
-git status
-git add src
-git add -u
-git commit -m "Complete day 17"
-git diff HEAD day-17/database-login-solution -- src pom.xml library.http
+Inspect [the change](src/main/java/com/example/library/security/SecurityConfig.java). The relevant excerpt is shown below.
+
+```java
+            var account = users.findByUsername(name).orElseThrow(() -> new UsernameNotFoundException(name));
+            return org.springframework.security.core.userdetails.User.withUsername(account.username)
+                .password(account.passwordHash).roles(account.role).disabled(!account.enabled).build();
+        };
+    }
 ```
-
-Stage any new source files with `git add src` before committing. Check the solution README for the review answer.
 
 [Further reading](https://docs.spring.io/spring-security/reference/features/authentication/password-storage.html) · Next lesson — `git switch day-18/authorization`

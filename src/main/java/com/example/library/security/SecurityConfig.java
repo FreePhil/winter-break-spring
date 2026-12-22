@@ -29,7 +29,7 @@ public class SecurityConfig {
         return name -> {
             var account = users.findByUsername(name).orElseThrow(() -> new UsernameNotFoundException(name));
             return org.springframework.security.core.userdetails.User.withUsername(account.username)
-                .password(new BCryptPasswordEncoder().encode(account.passwordHash)) /* TODO use the stored credential */.roles(account.role).disabled(!account.enabled).build();
+                .password(account.passwordHash).roles(account.role).disabled(!account.enabled).build();
         };
     }
 }

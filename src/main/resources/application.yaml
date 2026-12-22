@@ -1,0 +1,3 @@
+spring:
+  application:
+    name: unfinished # TODO Use the required application name.

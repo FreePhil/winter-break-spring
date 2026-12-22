@@ -93,3 +93,35 @@ Implement `POST /api/loans/{id}/renew`. Only the active student who owns an open
 | Readability, configuration and explanation | 10 |
 
 Use the supplied WorkflowIT as a minimum contract. Add your own tests. Submit your branch with the migration, YAML, code, tests and library.http. Budget 20 minutes for design, 90 for implementation, 50 for verification and 20 for a demonstration.
+
+## Give the course to a student
+
+A Git bundle keeps the exercise and solution branches together. In a clean instructor repository with only these 41 local branches, run `git bundle create Library-Academy.bundle HEAD --branches`. A zip of main contains just the course guide.
+
+To open the supplied bundle in a new folder, run the following from its containing directory.
+
+```sh
+git clone -b main Library-Academy.bundle library-course
+cd library-course
+git branch -r
+git switch day-01/maven-basics
+git switch -c student/day-01
+```
+
+Cloning creates remote-tracking branches. Git can create a local branch automatically on the first switch. For a comparison before switching to a solution, prefix its name with `origin/`, for example `git diff HEAD origin/day-01/maven-basics-solution -- src`. To work offline without a remote prefix, create local copies of the remaining day branches. On PowerShell, run this once immediately after cloning, before switching to a lesson.
+
+```powershell
+git for-each-ref --format="%(refname:short)" refs/remotes/origin/day-*/* | ForEach-Object {
+    git branch --track ($_.Substring(7)) $_
+}
+```
+
+On macOS or Linux with a POSIX shell, use the equivalent loop.
+
+```sh
+git for-each-ref --format='%(refname:short)' 'refs/remotes/origin/day-*/*' | while read -r ref
+do
+    git branch --track "${ref#origin/}" "$ref"
+done
+```
+

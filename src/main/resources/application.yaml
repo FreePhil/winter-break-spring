@@ -5,3 +5,8 @@ spring:
     url: jdbc:postgresql://localhost:55432/library
     username: library
     password: local-only
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: true

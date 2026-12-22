@@ -1,19 +1,18 @@
 package com.example.library.controller;
 
-import com.example.library.entity.Book;
-import com.example.library.service.BookService;
+import com.example.library.repository.BookRepository;
 import java.util.*;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/books")
 public class BookController {
-    private final BookService books;
+    private final BookRepository books;
 
-    public BookController(BookService books) { this.books = books; }
+    public BookController(BookRepository books) { this.books = books; }
 
     @GetMapping
-    public List<Book> list(@RequestParam(defaultValue = "") String q) {
-        return books.search(q);
+    public List<String> list(@RequestParam(defaultValue = "") String q) {
+        return books.findByTitleContainingIgnoreCase(q).stream().map(book -> book.title).toList();
     }
 }

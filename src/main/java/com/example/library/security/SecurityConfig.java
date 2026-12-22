@@ -23,7 +23,7 @@ public class SecurityConfig {
                 .requestMatchers(GET, "/api/books", "/api/books/**").permitAll()
                 .requestMatchers("/api/users/**").hasRole("ADMIN")
                 .requestMatchers("/api/loans/*/return").hasAnyRole("STUDENT", "LIBRARIAN", "ADMIN")
-                .requestMatchers(GET, "/api/loans").authenticated() /* TODO staff only */
+                .requestMatchers(GET, "/api/loans").hasAnyRole("LIBRARIAN", "ADMIN")
                 .requestMatchers("/api/loans/**").hasRole("STUDENT")
                 .requestMatchers("/api/**").hasAnyRole("LIBRARIAN", "ADMIN")
                 .anyRequest().denyAll())

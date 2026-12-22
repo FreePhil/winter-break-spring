@@ -1,20 +1,12 @@
 # Day 18 · Enforce role and ownership
 
-**Exercise** · Week 4 · 3 hours · [Course guide](GUIDE.md)
+**Reference solution** · Week 4 · 3 hours · [Course guide](GUIDE.md)
 
 Can a student return a classmate’s loan by guessing its ID?
 
 Prerequisite — the concepts from `day-17/database-login`. By the end, demonstrate the behavior in `SecurityIT` and explain the result.
 
-1. Save any work from the previous day. From the repository root, start a personal branch for this lesson. If it already exists, switch to it directly.
-
-```sh
-git switch day-18/authorization
-git switch -c student/day-18
-./mvnw -v
-```
-
-2. Read the named test and run it before editing. A failing starter is expected. Use the [setup and troubleshooting guide](GUIDE.md) if the toolchain fails. Windows users should substitute `.\mvnw.cmd` for `./mvnw`.
+Check out `git switch day-18/authorization-solution` from a clean tree. To inspect the changes without switching, run `git diff day-18/authorization day-18/authorization-solution -- src pom.xml library.http`. Windows uses `.\mvnw.cmd` instead of `./mvnw`.
 
 ## Understand the design · 30 min
 
@@ -78,18 +70,16 @@ The focused check and full build must both pass. Read the assertion values in [S
 
 Why is checking only the STUDENT role insufficient?
 
-- [ ] I can explain the result in my own words.
-- [ ] I added a test or demonstration beyond the supplied case.
-- [ ] The full build passes and I have saved my work.
+**Answer** — Two students have the same role. A record-level comparison prevents one accessing the other’s loan.
 
-```sh
-git status
-git add src
-git add -u
-git commit -m "Complete day 18"
-git diff HEAD day-18/authorization-solution -- src pom.xml library.http
+Inspect [the change](src/main/java/com/example/library/security/SecurityConfig.java). The relevant excerpt is shown below.
+
+```java
+                .requestMatchers("/api/users/**").hasRole("ADMIN")
+                .requestMatchers("/api/loans/*/return").hasAnyRole("STUDENT", "LIBRARIAN", "ADMIN")
+                .requestMatchers(GET, "/api/loans").hasAnyRole("LIBRARIAN", "ADMIN")
+                .requestMatchers("/api/loans/**").hasRole("STUDENT")
+                .requestMatchers("/api/**").hasAnyRole("LIBRARIAN", "ADMIN")
 ```
-
-Stage any new source files with `git add src` before committing. Check the solution README for the review answer.
 
 [Further reading](https://docs.spring.io/spring-security/reference/servlet/authorization/authorize-http-requests.html) · Next lesson — `git switch day-19/api-workflow`

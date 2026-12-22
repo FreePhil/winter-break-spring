@@ -8,7 +8,7 @@ public class BookService {
     private final Catalog catalog;
 
     public BookService(Catalog catalog) {
-        this.catalog = new MemoryCatalog(); // TODO Use the supplied dependency.
+        this.catalog = catalog;
     }
 
     public List<Book> search(String query) {

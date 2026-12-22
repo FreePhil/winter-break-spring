@@ -1,20 +1,12 @@
 # Day 02 · Replace a hard-coded dependency
 
-**Exercise** · Week 1 · 3 hours · [Course guide](GUIDE.md)
+**Reference solution** · Week 1 · 3 hours · [Course guide](GUIDE.md)
 
 How can a test search books that are absent from the sample catalog?
 
 Prerequisite — the concepts from `day-01/maven-basics`. By the end, demonstrate the behavior in `BookServiceTest` and explain the result.
 
-1. Save any work from the previous day. From the repository root, start a personal branch for this lesson. If it already exists, switch to it directly.
-
-```sh
-git switch day-02/dependency-injection
-git switch -c student/day-02
-./mvnw -v
-```
-
-2. Read the named test and run it before editing. A failing starter is expected. Use the [setup and troubleshooting guide](GUIDE.md) if the toolchain fails. Windows users should substitute `.\mvnw.cmd` for `./mvnw`.
+Check out `git switch day-02/dependency-injection-solution` from a clean tree. To inspect the changes without switching, run `git diff day-02/dependency-injection day-02/dependency-injection-solution -- src pom.xml library.http`. Windows uses `.\mvnw.cmd` instead of `./mvnw`.
 
 ## Understand the design · 30 min
 
@@ -79,18 +71,16 @@ The focused check and full build must both pass. Read the assertion values in [B
 
 Does constructor injection require Spring?
 
-- [ ] I can explain the result in my own words.
-- [ ] I added a test or demonstration beyond the supplied case.
-- [ ] The full build passes and I have saved my work.
+**Answer** — No. Ordinary Java supplies the argument here. Spring can automate the same wiring later.
 
-```sh
-git status
-git add src
-git add -u
-git commit -m "Complete day 02"
-git diff HEAD day-02/dependency-injection-solution -- src pom.xml library.http
+Inspect [the change](src/main/java/com/example/library/service/BookService.java). The relevant excerpt is shown below.
+
+```java
+
+    public BookService(Catalog catalog) {
+        this.catalog = catalog;
+    }
+
 ```
-
-Stage any new source files with `git add src` before committing. Check the solution README for the review answer.
 
 [Further reading](https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html) · Next lesson — `git switch day-03/spring-core`

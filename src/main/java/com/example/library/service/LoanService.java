@@ -27,16 +27,16 @@ public class LoanService {
     }
 
     public Loan borrow(String name, Long copyId) {
-        var member = users.findByUsername(name).orElseThrow();
-        var copy = copies.findById(copyId).orElseThrow();
+        var member = users.findLockedByUsername(name).orElseThrow();
+        var copy = copies.findLockedById(copyId).orElseThrow();
         var today = LocalDate.now(clock);
         rules.check(member, copy, loans.findByMemberAndReturnedAtIsNull(member), today);
-        copy.state = BookCopy.State.BORROWED;
+        // TODO record the inventory transition.
         return loans.save(new Loan(member, copy, today, rules.loanDurationDays()));
     }
 
     public void giveBack(Long id, String actor, boolean staff) {
-        var loan = loans.findById(id).orElseThrow();
+        var loan = loans.findLockedById(id).orElseThrow();
         if (!staff && !loan.member.username.equals(actor)) throw new SecurityException("Different borrower");
         if (loan.returnedAt != null) throw new IllegalStateException("Already returned");
         loan.returnedAt = LocalDate.now(clock);

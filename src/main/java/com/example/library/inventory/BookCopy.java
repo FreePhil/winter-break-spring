@@ -1,5 +1,6 @@
-package com.example.library.entity;
+package com.example.library.inventory;
 
+import com.example.library.book.Book;
 
 import jakarta.persistence.*;
 @Entity

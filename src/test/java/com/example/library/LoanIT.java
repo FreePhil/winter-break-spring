@@ -1,13 +1,13 @@
 package com.example.library;
 
-import com.example.library.entity.Book;
-import com.example.library.entity.BookCopy;
-import com.example.library.entity.User;
-import com.example.library.repository.BookCopyRepository;
-import com.example.library.repository.BookRepository;
-import com.example.library.repository.LoanRepository;
-import com.example.library.repository.UserRepository;
-import com.example.library.service.LoanService;
+import com.example.library.book.Book;
+import com.example.library.book.BookRepository;
+import com.example.library.inventory.BookCopy;
+import com.example.library.inventory.BookCopyRepository;
+import com.example.library.loan.LoanRepository;
+import com.example.library.loan.LoanService;
+import com.example.library.user.User;
+import com.example.library.user.UserRepository;
 import java.util.*;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

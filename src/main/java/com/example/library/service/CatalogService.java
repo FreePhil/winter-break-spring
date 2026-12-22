@@ -1,11 +1,11 @@
 package com.example.library.service;
+// TODO Move this class to the book package.
+import com.example.library.book.*;
 
-import com.example.library.entity.Author;
-import com.example.library.entity.Book;
-import com.example.library.entity.BookCopy;
-import com.example.library.repository.AuthorRepository;
-import com.example.library.repository.BookCopyRepository;
-import com.example.library.repository.BookRepository;
+import com.example.library.author.Author;
+import com.example.library.author.AuthorRepository;
+import com.example.library.inventory.BookCopy;
+import com.example.library.inventory.BookCopyRepository;
 import java.util.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

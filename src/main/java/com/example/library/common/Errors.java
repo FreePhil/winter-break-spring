@@ -1,4 +1,4 @@
-package com.example.library.exception;
+package com.example.library.common;
 
 import java.util.*;
 import org.springframework.web.bind.annotation.*;

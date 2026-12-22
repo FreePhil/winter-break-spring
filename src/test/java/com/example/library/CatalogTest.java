@@ -1,18 +1,23 @@
 package com.example.library;
-
-import com.example.library.entity.Author;
-import com.example.library.entity.Book;
-import com.example.library.entity.BookCopy;
-import com.example.library.repository.AuthorRepository;
-import com.example.library.repository.BookCopyRepository;
-import com.example.library.repository.BookRepository;
 import com.example.library.service.CatalogService;
+
+import com.example.library.author.Author;
+import com.example.library.author.AuthorRepository;
+import com.example.library.book.Book;
+import com.example.library.book.BookRepository;
+
+import com.example.library.inventory.BookCopy;
+import com.example.library.inventory.BookCopyRepository;
 import java.util.*;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 import static org.mockito.Mockito.*;
 class CatalogTest {
+    @Test void serviceLivesWithBooks() {
+        assertEquals("com.example.library.book", CatalogService.class.getPackageName());
+    }
+
     @Test void mapsOnlyAvailableCopies() {
         var books = mock(BookRepository.class);
         var book = new Book("1", "Dune");

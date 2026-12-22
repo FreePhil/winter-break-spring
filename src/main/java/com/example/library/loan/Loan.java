@@ -1,5 +1,7 @@
-package com.example.library.entity;
+package com.example.library.loan;
 
+import com.example.library.inventory.BookCopy;
+import com.example.library.user.User;
 import java.time.*;
 
 import jakarta.persistence.*;

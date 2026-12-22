@@ -1,6 +1,6 @@
 package com.example.library;
 
-import com.example.library.exception.Errors;
+import com.example.library.common.Errors;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 

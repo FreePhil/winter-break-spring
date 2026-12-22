@@ -1,10 +1,10 @@
 package com.example.library;
 
-import com.example.library.entity.Book;
-import com.example.library.entity.BookCopy;
-import com.example.library.entity.Loan;
-import com.example.library.entity.User;
-import com.example.library.service.Rules;
+import com.example.library.book.Book;
+import com.example.library.inventory.BookCopy;
+import com.example.library.loan.Loan;
+import com.example.library.loan.Rules;
+import com.example.library.user.User;
 import java.time.*;
 import java.util.*;
 import org.junit.jupiter.api.Test;

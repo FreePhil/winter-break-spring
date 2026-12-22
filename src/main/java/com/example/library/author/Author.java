@@ -1,5 +1,6 @@
-package com.example.library.entity;
+package com.example.library.author;
 
+import com.example.library.book.Book;
 import java.util.*;
 
 import jakarta.persistence.*;

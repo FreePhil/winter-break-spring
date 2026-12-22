@@ -1,4 +1,4 @@
-package com.example.library.entity;
+package com.example.library.user;
 
 
 import jakarta.persistence.*;

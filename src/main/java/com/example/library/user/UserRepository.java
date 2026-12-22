@@ -1,6 +1,5 @@
-package com.example.library.repository;
+package com.example.library.user;
 
-import com.example.library.entity.User;
 import java.util.*;
 
 import org.springframework.data.jpa.repository.JpaRepository;

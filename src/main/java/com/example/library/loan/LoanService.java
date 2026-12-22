@@ -1,10 +1,8 @@
-package com.example.library.service;
+package com.example.library.loan;
 
-import com.example.library.entity.BookCopy;
-import com.example.library.entity.Loan;
-import com.example.library.repository.BookCopyRepository;
-import com.example.library.repository.LoanRepository;
-import com.example.library.repository.UserRepository;
+import com.example.library.inventory.BookCopy;
+import com.example.library.inventory.BookCopyRepository;
+import com.example.library.user.UserRepository;
 import java.time.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

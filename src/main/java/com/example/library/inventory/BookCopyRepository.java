@@ -1,6 +1,5 @@
-package com.example.library.repository;
+package com.example.library.inventory;
 
-import com.example.library.entity.BookCopy;
 import java.util.*;
 
 import org.springframework.data.jpa.repository.JpaRepository;

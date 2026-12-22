@@ -1,8 +1,7 @@
-package com.example.library.service;
+package com.example.library.loan;
 
-import com.example.library.entity.BookCopy;
-import com.example.library.entity.Loan;
-import com.example.library.entity.User;
+import com.example.library.inventory.BookCopy;
+import com.example.library.user.User;
 import java.time.*;
 import java.util.*;
 

@@ -1,95 +1,92 @@
-# Spring Boot Library Academy
+# Day 01 · A book with a valid title
 
-Build a library REST API in **20 three-hour labs**. Begin with plain Java 25, assemble a Spring context, then use Spring Boot 4.2.1 to manage web, database and security concerns. Students can borrow and renew actual copies while staff maintain a shared catalog.
+**Exercise** · Week 1 · 3 hours · [Course guide](GUIDE.md)
 
-**Start here** · This branch contains the course map. Each row below names two local Git branches. The first includes scaffolding and an intentionally failing acceptance check. The second gives the reference implementation and review answer. Each exercise is based on the previous solution. Use your own branches to preserve attempts.
+How can two classmates run the same tests without installing Maven globally?
 
-## Prepare your machine
+Prerequisite — basic Java, OOP and SQL. By the end, demonstrate the behavior in `BookTest` and explain the result.
 
-1. Install a full JDK 25. Set JAVA_HOME to that JDK. Run `java -version`, `javac -version` and `git --version`. Open the repository root in IntelliJ IDEA, select JDK 25 and import pom.xml after switching to a lesson.
-2. Start with a clean Git working tree. Commit your attempts on personal branches. Every new lab contains the previous solution or its working parts adapted to today’s design. You can start a new day without merging yesterday’s work.
-3. Use the checked-in Maven Wrapper. On Windows PowerShell use `.\mvnw.cmd` wherever this guide shows `./mvnw`. The first run needs internet access. The wrapper installs Maven 3.9.12 automatically.
-4. From day 6, start Docker Desktop in Linux container mode or Docker Engine with Compose. Check `docker info` and `docker compose version`. Tests use temporary PostgreSQL containers. Manual work uses a dedicated Compose service on 127.0.0.1 port 55432.
-5. This is a local teaching environment. Keep the database URL and credentials dedicated to this course. Days 7–9 create and drop tables. Never point them at another database. Stop the application before changing branches. From day 10, Flyway manages the schema. If you skipped a clean shutdown, stop the old Compose project and use a new project name, for example `docker compose -p library10 up -d --wait`. Use that same project name for subsequent Compose commands.
-
-## Your first build
+1. Save any work from the previous day. From the repository root, start a personal branch for this lesson. If it already exists, switch to it directly.
 
 ```sh
 git switch day-01/maven-basics
 git switch -c student/day-01
 ./mvnw -v
-./mvnw test
 ```
 
-The first run should report a title with unwanted spaces. Open README.md on that branch, find TODO in Book.java, fix it and run `./mvnw clean verify`. Save changes with `git add src` and `git commit -m "Complete day 01"`. Compare with `git diff HEAD day-01/maven-basics-solution -- src`. Use `git show day-01/maven-basics-solution:README.md` to read the answer without switching.
+2. Read the named test and run it before editing. A failing starter is expected. Use the [setup and troubleshooting guide](GUIDE.md) if the toolchain fails. Windows users should substitute `.\mvnw.cmd` for `./mvnw`.
 
-## Run the finished application
+## Understand the design · 30 min
 
-After saving any work, use the commands below to explore the complete solution. Skip this until after day 20 if you prefer to avoid spoilers.
+The wrapper selects Maven. The POM selects dependencies and the Java release. Maven compiles production classes before test classes. A record’s compact constructor can reject invalid input before the generated fields are assigned.
+
+```mermaid
+flowchart LR
+LibraryApplication --> BookService --> MemoryCatalog --> Book
+```
+
+## Guided build · 60 min
+
+Production code starts in `src/main/java/com/example/library`. The tests mirror that root under `src/test/java`. Compare the new scaffolding with yesterday’s solution using Git. Read [the executable example](src/test/java/com/example/library/BookTest.java) before opening the implementation.
+
+1. Open pom.xml and locate java.version and the test dependency. Run the failing test and read the expected and actual values.
+2. In entity/Book.java reject null or blank input with IllegalArgumentException. Strip surrounding whitespace before the constructor finishes.
+3. Predict the observable result before you run the focused check. Use a breakpoint at the changed line and inspect the input and output. Record one observation that confirms or contradicts your prediction.
+
+
+### Build the first program
+
+The starter supplies scaffolding. Use this sequence to understand each file or reconstruct it yourself.
+
+[Book](src/main/java/com/example/library/entity/Book.java) → [MemoryCatalog](src/main/java/com/example/library/repository/MemoryCatalog.java) → [BookService](src/main/java/com/example/library/service/BookService.java) → [LibraryApplication](src/main/java/com/example/library/LibraryApplication.java)
+
+1. Create the record with a title component.
+2. Build two examples in an immutable list.
+3. Stream that list and filter titles by a lowercase query.
+4. Call the search from main and print the result.
+
+**Expected result** — Dune appears when you search for du. Emma does not.
+
+**Experiment** — Change the query to an empty string and predict the list size.
+
+## Independent practice · 45 min
+
+Run LibraryApplication and trace the two sample titles through the stream. Add a test for null and another for a title containing an internal space.
+
+## Verification
 
 ```sh
-git switch day-20/final-challenge-solution
+./mvnw "-Dtest=BookTest" test
 ```
 
-Run the full build first. For manual requests start the development database. Integration tests run independently of Compose.
+Run the full build first.
 
 ```sh
 ./mvnw clean verify
-docker compose up -d --wait
-java -jar target/library-1.0.0.jar --spring.profiles.active=dev --server.address=127.0.0.1
+java -cp target/classes com.example.library.LibraryApplication
 ```
-Open library.http and execute the requests in order. Substitute actual IDs from the responses. Stop the server with Ctrl+C. Run `docker compose stop db` after the lab.
+The process should exit normally.
 
-In PowerShell the full verification command is `.\mvnw.cmd clean verify`. Unit and MVC slice tests run during `test` using Surefire. Failsafe executes *IT classes during `verify`. See `target/site/jacoco/index.html` for coverage. [Guide, glossary, permissions and optional extensions](GUIDE.md).
+The focused check and full build must both pass. Read the assertion values in [BookTest](src/test/java/com/example/library/BookTest.java) and confirm the result with a second input. Spend about 30 minutes on tests and 15 on review on regular lesson days.
 
-## Learning log
+**Troubleshooting** — A null check must run before isBlank. Short-circuit OR prevents a null dereference.
 
-Use `git switch <branch>` with a branch name below. Use `git branch --list` to inspect all 41 branches. Copy this checklist into your notes. Budget 30 minutes for concepts, 60 for guided work, 45 for exercises, 30 for testing and 15 for review. The independent assessment has its own schedule.
+## Review
 
-### Week 1 · Java and Spring
+Why use strip instead of removing every space?
 
-- [ ] A book with a valid title — `day-01/maven-basics` · `day-01/maven-basics-solution`
-- [ ] Replace a hard-coded dependency — `day-02/dependency-injection` · `day-02/dependency-injection-solution`
-- [ ] Let a container assemble the service — `day-03/spring-core` · `day-03/spring-core-solution`
-- [ ] From manual configuration to Boot — `day-04/spring-boot` · `day-04/spring-boot-solution`
-- [ ] Follow a GET request — `day-05/spring-web-mvc` · `day-05/spring-web-mvc-solution`
+- [ ] I can explain the result in my own words.
+- [ ] I added a test or demonstration beyond the supplied case.
+- [ ] The full build passes and I have saved my work.
 
-### Week 2 · PostgreSQL and JPA
+```sh
+git status
+git add src
+git add -u
+git commit -m "Complete day 01"
+git diff HEAD day-01/maven-basics-solution -- src pom.xml library.http
+```
 
-- [ ] Two databases with different jobs — `day-06/postgres-containers` · `day-06/postgres-containers-solution`
-- [ ] Persist a title and search it — `day-07/jpa-basics` · `day-07/jpa-basics-solution`
-- [ ] Map shared authors and physical copies — `day-08/book-authors` · `day-08/book-authors-solution`
-- [ ] Turn a relationship into a loan — `day-09/loan-history` · `day-09/loan-history-solution`
-- [ ] Version the schema — `day-10/flyway` · `day-10/flyway-solution`
+Stage any new source files with `git add src` before committing. Check the solution README for the review answer.
 
-### Week 3 · Business rules and design
-
-- [ ] Build a policy one failing test at a time — `day-11/borrowing-tdd` · `day-11/borrowing-tdd-solution`
-- [ ] Protect the last available copy — `day-12/transactions` · `day-12/transactions-solution`
-- [ ] Separate JSON from the object graph — `day-13/dto-validation` · `day-13/dto-validation-solution`
-- [ ] Make failures useful to clients — `day-14/rest-errors` · `day-14/rest-errors-solution`
-- [ ] Refactor without changing behavior — `day-15/feature-packages` · `day-15/feature-packages-solution`
-
-### Week 4 · Security and assessment
-
-- [ ] Authenticate an HTTP request — `day-16/basic-security` · `day-16/basic-security-solution`
-- [ ] Load identities from PostgreSQL — `day-17/database-login` · `day-17/database-login-solution`
-- [ ] Enforce role and ownership — `day-18/authorization` · `day-18/authorization-solution`
-- [ ] Verify a complete workflow over HTTP — `day-19/api-workflow` · `day-19/api-workflow-solution`
-- [ ] Independent assessment · renew a loan — `day-20/final-challenge` · `day-20/final-challenge-solution`
-
-## Assessment • 100 points
-
-Implement `POST /api/loans/{id}/renew`. Only the active student who owns an open, unexpired loan may renew it. Extend the original deadline once by seven days, configurable in YAML. A loan due today qualifies. Preserve borrowing history. Reject another borrower and staff with 403, missing records with 404 and repeated, late or closed renewals with 409. Return the updated loan as JSON on success. An unauthenticated request with the lab header must receive 401.
-
-| Evidence | Points |
-|---|---:|
-| Correct dates, one renewal and eligibility rules | 25 |
-| Unit tests including edge dates | 20 |
-| PostgreSQL integration checks for persistence and rejection | 15 |
-| Endpoint and executable HTTP examples | 10 |
-| Upgrade an existing database without losing rows | 10 |
-| Role and ownership checks | 10 |
-| Readability, configuration and explanation | 10 |
-
-Use the supplied WorkflowIT as a minimum contract. Add your own tests. Submit your branch with the migration, YAML, code, tests and library.http. Budget 20 minutes for design, 90 for implementation, 50 for verification and 20 for a demonstration.
+[Further reading](https://maven.apache.org/guides/introduction/introduction-to-the-lifecycle.html) · Next lesson — `git switch day-02/dependency-injection`

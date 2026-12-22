@@ -1,20 +1,12 @@
 # Day 11 · Build a policy one failing test at a time
 
-**Exercise** · Week 3 · 3 hours · [Course guide](GUIDE.md)
+**Reference solution** · Week 3 · 3 hours · [Course guide](GUIDE.md)
 
 When does a deadline become overdue?
 
 Prerequisite — the concepts from `day-10/flyway`. By the end, demonstrate the behavior in `RulesTest` and explain the result.
 
-1. Save any work from the previous day. From the repository root, start a personal branch for this lesson. If it already exists, switch to it directly.
-
-```sh
-git switch day-11/borrowing-tdd
-git switch -c student/day-11
-./mvnw -v
-```
-
-2. Read the named test and run it before editing. A failing starter is expected. Use the [setup and troubleshooting guide](GUIDE.md) if the toolchain fails. Windows users should substitute `.\mvnw.cmd` for `./mvnw`.
+Check out `git switch day-11/borrowing-tdd-solution` from a clean tree. To inspect the changes without switching, run `git diff day-11/borrowing-tdd day-11/borrowing-tdd-solution -- src pom.xml library.http`. Windows uses `.\mvnw.cmd` instead of `./mvnw`.
 
 ## Understand the design · 30 min
 
@@ -79,18 +71,16 @@ The focused check and full build must both pass. Read the assertion values in [R
 
 Why pass today as an argument?
 
-- [ ] I can explain the result in my own words.
-- [ ] I added a test or demonstration beyond the supplied case.
-- [ ] The full build passes and I have saved my work.
+**Answer** — A fixed input removes clock and time-zone variation and makes a month boundary repeatable.
 
-```sh
-git status
-git add src
-git add -u
-git commit -m "Complete day 11"
-git diff HEAD day-11/borrowing-tdd-solution -- src pom.xml library.http
+Inspect [the change](src/main/java/com/example/library/service/Rules.java). The relevant excerpt is shown below.
+
+```java
+        if (!member.enabled || !"STUDENT".equals(member.role)) throw new IllegalStateException("Inactive or invalid borrower");
+        if (copy.state != BookCopy.State.AVAILABLE) throw new IllegalStateException("Unavailable");
+        if (active.size() >= maxActiveLoans) throw new IllegalStateException("Limit reached");
+        for (Loan loan : active) {
+            if (loan.copy.book.id.equals(copy.book.id)) throw new IllegalStateException("Already borrowed");
 ```
-
-Stage any new source files with `git add src` before committing. Check the solution README for the review answer.
 
 [Further reading](https://docs.spring.io/spring-boot/reference/features/external-config.html) · Next lesson — `git switch day-12/transactions`

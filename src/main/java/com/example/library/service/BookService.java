@@ -2,6 +2,7 @@ package com.example.library.service;
 
 import com.example.library.entity.Book;
 import com.example.library.repository.Catalog;
+import com.example.library.repository.MemoryCatalog;
 import java.util.*;
 
 public class BookService {

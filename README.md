@@ -1,28 +1,36 @@
-# Day 09 · Turn a relationship into a loan
+# Day 10 · Version the schema
 
-**Reference solution** · Week 2 · 3 hours · [Course guide](GUIDE.md)
+**Exercise** · Week 2 · 3 hours · [Course guide](GUIDE.md)
 
-Where should borrowing dates live if the same student borrows the same copy twice?
+How can a second developer create exactly the same constraints?
 
-Prerequisite — the concepts from `day-08/book-authors`. By the end, demonstrate the behavior in `MappingIT` and explain the result.
+Prerequisite — the concepts from `day-09/loan-history`. By the end, demonstrate the behavior in `MappingIT` and explain the result.
 
-Check out `git switch day-09/loan-history-solution` from a clean tree. To inspect the changes without switching, run `git diff day-09/loan-history day-09/loan-history-solution -- src pom.xml library.http`. Windows uses `.\mvnw.cmd` instead of `./mvnw`.
+1. Save any work from the previous day. From the repository root, start a personal branch for this lesson. If it already exists, switch to it directly.
+
+```sh
+git switch day-10/flyway
+git switch -c student/day-10
+./mvnw -v
+```
+
+2. Read the named test and run it before editing. A failing starter is expected. Use the [setup and troubleshooting guide](GUIDE.md) if the toolchain fails. Windows users should substitute `.\mvnw.cmd` for `./mvnw`.
 
 ## Understand the design · 30 min
 
-A direct join cannot conveniently represent two separate events with independent dates. Loan has its own ID, two many-to-one associations and a nullable returnedAt. A return closes an event. History keeps both rows.
+Flyway records applied versions and checksums. Parents precede foreign keys. Hibernate validates its mappings after migration. A partial unique index protects active copies while permitting many historical loans. Validation alone does not test every constraint.
 
 ```mermaid
 flowchart LR
-User --> Loan --> BookCopy --> Book
+SQL --> Flyway --> PostgreSQL --> Validation
 ```
 
 ## Guided build · 60 min
 
 Production code starts in `src/main/java/com/example/library`. The tests mirror that root under `src/test/java`. Compare the new scaffolding with yesterday’s solution using Git. Read [the executable example](src/test/java/com/example/library/MappingIT.java) before opening the implementation.
 
-1. Trace member_id and copy_id from entity/Loan.java. Read the two query names in LoanRepository and predict which rows each returns.
-2. Map the member through @ManyToOne(optional = false) with @JoinColumn. Run preservesHistory and explain the difference between a history query and an active query.
+1. Stop yesterday’s app cleanly. Use a fresh Compose project if old tables remain. Read V1 through V6 in src/main/resources/db/migration.
+2. Restore uniqueness on ISBN in V2 before the first development migration. Use verify against a fresh container. The duplicate insert must fail at flush.
 3. Predict the observable result before you run the focused check. Use a breakpoint at the changed line and inspect the input and output. Record one observation that confirms or contradicts your prediction.
 
 
@@ -30,22 +38,23 @@ Production code starts in `src/main/java/com/example/library`. The tests mirror 
 
 The starter supplies scaffolding. Use this sequence to understand each file or reconstruct it yourself.
 
-[User](src/main/java/com/example/library/entity/User.java) → [Loan](src/main/java/com/example/library/entity/Loan.java) → [LoanRepository](src/main/java/com/example/library/repository/LoanRepository.java) → [MappingIT](src/test/java/com/example/library/MappingIT.java)
+[MappingIT](src/test/java/com/example/library/MappingIT.java)
 
-Compare the supplied changes with `git diff day-08/book-authors-solution day-09/loan-history -- pom.xml src`.
+Compare the supplied changes with `git diff day-09/loan-history-solution day-10/flyway -- pom.xml src`.
 
-1. Store credentials and role on a member row.
-2. Map a new loan to an existing member and copy.
-3. Calculate the due date from a supplied date.
-4. Define separate repository methods for active loans and history.
+1. Compare the six scripts with the mappings.
+2. Create parent tables first, followed by the join, inventory, accounts and loans.
+3. Set ddl-auto to validate.
+4. Start from an empty database and check Flyway version order.
+5. Force a duplicate insert with saveAndFlush.
 
-**Expected result** — After return, the history contains one loan and the active result is empty.
+**Expected result** — The first ISBN saves successfully. PostgreSQL rejects the second. The expected exception makes the test pass.
 
-**Experiment** — Add a second copy of the same book and verify the copy IDs differ.
+**Experiment** — Read the predicate of the active_copy index. Which loan rows occupy that index?
 
 ## Independent practice · 45 min
 
-Insert a second loan after return. Assert two historical rows and exactly one active row. Add another borrower to ensure the first query cannot leak records.
+Start the application twice. Inspect flyway_schema_history with psql. In a scratch branch add a migration for an index on title and verify that existing scripts remain unchanged.
 
 ## Verification
 
@@ -64,22 +73,24 @@ Open library.http and execute the requests in order. Substitute actual IDs from 
 
 The focused check and full build must both pass. Read the assertion values in [MappingIT](src/test/java/com/example/library/MappingIT.java) and confirm the result with a second input. Spend about 30 minutes on tests and 15 on review on regular lesson days.
 
-**Troubleshooting** — A returned loan stays in the database. Filter by returnedAtIsNull rather than deleting it.
+**Troubleshooting** — An existing nonempty schema without Flyway history often belongs to the create-drop lab. Use a fresh course database, never erase unrelated data.
 
 ## Review
 
-Why avoid a unique key on just member_id and copy_id?
+Why never rewrite a migration already applied to a shared server?
 
-**Answer** — A later loan by the same user for that copy would collide with its own history.
+- [ ] I can explain the result in my own words.
+- [ ] I added a test or demonstration beyond the supplied case.
+- [ ] The full build passes and I have saved my work.
 
-Inspect [the change](src/main/java/com/example/library/entity/Loan.java). The relevant excerpt is shown below.
-
-```java
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    public Long id;
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "member_id")
-    public User member;
+```sh
+git status
+git add src
+git add -u
+git commit -m "Complete day 10"
+git diff HEAD day-10/flyway-solution -- src pom.xml library.http
 ```
 
-[Further reading](https://docs.spring.io/spring-data/jpa/reference/jpa/query-methods.html) · Next lesson — `git switch day-10/flyway`
+Stage any new source files with `git add src` before committing. Check the solution README for the review answer.
+
+[Further reading](https://www.postgresql.org/docs/current/indexes-partial.html) · Next lesson — `git switch day-11/borrowing-tdd`

@@ -63,4 +63,10 @@ class MappingIT extends Database {
         assertEquals(1, loans.findByMemberUsername("alice").size());
         assertTrue(loans.findByMemberAndReturnedAtIsNull(member).isEmpty());
     }
+
+    @Test void rejectsDuplicateIsbn() {
+        books.saveAndFlush(new Book("same", "A"));
+        assertThrows(org.springframework.dao.DataIntegrityViolationException.class,
+            () -> books.saveAndFlush(new Book("same", "B")));
+    }
 }

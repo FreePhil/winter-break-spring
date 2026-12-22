@@ -1,29 +1,36 @@
-# Day 17 · Load identities from PostgreSQL
+# Day 18 · Enforce role and ownership
 
-**Reference solution** · Week 4 · 3 hours · [Course guide](GUIDE.md)
+**Exercise** · Week 4 · 3 hours · [Course guide](GUIDE.md)
 
-How can we verify a password without storing it in clear text?
+Can a student return a classmate’s loan by guessing its ID?
 
-Prerequisite — the concepts from `day-16/basic-security`. By the end, demonstrate the behavior in `SecurityIT` and explain the result.
+Prerequisite — the concepts from `day-17/database-login`. By the end, demonstrate the behavior in `SecurityIT` and explain the result.
 
-Check out `git switch day-17/database-login-solution` from a clean tree. To inspect the changes without switching, run `git diff day-17/database-login day-17/database-login-solution -- src pom.xml library.http`. Windows uses `.\mvnw.cmd` instead of `./mvnw`.
+1. Save any work from the previous day. From the repository root, start a personal branch for this lesson. If it already exists, switch to it directly.
+
+```sh
+git switch day-18/authorization
+git switch -c student/day-18
+./mvnw -v
+```
+
+2. Read the named test and run it before editing. A failing starter is expected. Use the [setup and troubleshooting guide](GUIDE.md) if the toolchain fails. Windows users should substitute `.\mvnw.cmd` for `./mvnw`.
 
 ## Understand the design · 30 min
 
-UserDetailsService locates a stored username, encoded secret, role and enabled flag. BCrypt stores a salt and cost in each hash. matches uses the stored parameters. Only the dev profile seeds demo accounts.
+Authentication proves identity. Authorization checks the role for a route and the actor against the selected record. The caller supplies a copy ID. The server derives the borrower from Authentication. Staff have a separate return privilege.
 
 ```mermaid
 flowchart LR
-Basic --> Provider --> UserDetailsService --> Members
-Provider --> BCrypt
+Actor --> RoleCheck --> OwnershipCheck --> Loan
 ```
 
 ## Guided build · 60 min
 
 Production code starts in `src/main/java/com/example/library`. The tests mirror that root under `src/test/java`. Compare the new scaffolding with yesterday’s solution using Git. Read [the executable example](src/test/java/com/example/library/SecurityIT.java) before opening the implementation.
 
-1. Compare yesterday’s in-memory service with security/SecurityConfig.java. Follow the dev seed into the members table. Read PasswordTest.
-2. Pass the stored hash to the UserDetails builder unchanged. Encode only when setting a password. Test the desk login.
+1. Read the matcher order. Borrow as sam in library.http, then try returning as lee. Try listing all loans as desk.
+2. Restrict GET /api/loans to librarians and administrators while keeping /me for students. Inspect giveBack for the ownership guard.
 3. Predict the observable result before you run the focused check. Use a breakpoint at the changed line and inspect the input and output. Record one observation that confirms or contradicts your prediction.
 
 
@@ -31,22 +38,22 @@ Production code starts in `src/main/java/com/example/library`. The tests mirror 
 
 The starter supplies scaffolding. Use this sequence to understand each file or reconstruct it yourself.
 
-[DemoAccounts](src/main/java/com/example/library/config/DemoAccounts.java) → [UserRepository](src/main/java/com/example/library/user/UserRepository.java) → [SecurityConfig](src/main/java/com/example/library/security/SecurityConfig.java) → [PasswordTest](src/test/java/com/example/library/PasswordTest.java)
+[SecurityConfig](src/main/java/com/example/library/security/SecurityConfig.java) → [LoanController](src/main/java/com/example/library/loan/LoanController.java) → [LoanService](src/main/java/com/example/library/loan/LoanService.java) → [AccountController](src/main/java/com/example/library/user/AccountController.java)
 
-Compare the supplied changes with `git diff day-16/basic-security-solution day-17/database-login -- pom.xml src`.
+Compare the supplied changes with `git diff day-17/database-login-solution day-18/authorization -- pom.xml src`.
 
-1. Create local accounts only under dev.
-2. Fetch by username and translate a missing row into UsernameNotFoundException.
-3. Supply the stored credential, enabled state and role to the principal builder.
-4. Verify a real authenticated POST.
+1. Put account management and staff-only list rules before the broader loan matcher.
+2. Derive identity from Authentication.
+3. Compare the actor with the persisted borrower inside the transaction.
+4. Reject a mismatch before updating dates.
 
-**Expected result** — The valid password matches a salted hash. A different value fails.
+**Expected result** — A student gets 403 on the staff list. A librarian gets 200. A second student cannot return the loan.
 
-**Experiment** — Inspect the password_hash column locally and explain why the application never sends it as JSON.
+**Experiment** — List two operations an admin may perform that a librarian cannot.
 
 ## Independent practice · 45 min
 
-Encode the same sample twice and compare hashes. Verify both with matches. Disable a test account and check a new login.
+Write negative tests for anonymous, student and librarian access to account creation. Verify an admin can disable a student with PUT /api/users/{id}/enabled?value=false.
 
 ## Verification
 
@@ -65,22 +72,24 @@ Open library.http and execute the requests in order. Substitute actual IDs from 
 
 The focused check and full build must both pass. Read the assertion values in [SecurityIT](src/test/java/com/example/library/SecurityIT.java) and confirm the result with a second input. Spend about 30 minutes on tests and 15 on review on regular lesson days.
 
-**Troubleshooting** — Activate dev for the manual lab. The seed skips existing usernames so restarting does not reset a changed account.
+**Troubleshooting** — A broad matcher placed first can swallow the narrower staff rule. Use the authenticated name rather than a request username.
 
 ## Review
 
-Why does encoding an existing hash break login?
+Why is checking only the STUDENT role insufficient?
 
-**Answer** — The new hash would verify the previous encoded string instead of the user’s raw password.
+- [ ] I can explain the result in my own words.
+- [ ] I added a test or demonstration beyond the supplied case.
+- [ ] The full build passes and I have saved my work.
 
-Inspect [the change](src/main/java/com/example/library/security/SecurityConfig.java). The relevant excerpt is shown below.
-
-```java
-            var account = users.findByUsername(name).orElseThrow(() -> new UsernameNotFoundException(name));
-            return org.springframework.security.core.userdetails.User.withUsername(account.username)
-                .password(account.passwordHash).roles(account.role).disabled(!account.enabled).build();
-        };
-    }
+```sh
+git status
+git add src
+git add -u
+git commit -m "Complete day 18"
+git diff HEAD day-18/authorization-solution -- src pom.xml library.http
 ```
 
-[Further reading](https://docs.spring.io/spring-security/reference/features/authentication/password-storage.html) · Next lesson — `git switch day-18/authorization`
+Stage any new source files with `git add src` before committing. Check the solution README for the review answer.
+
+[Further reading](https://docs.spring.io/spring-security/reference/servlet/authorization/authorize-http-requests.html) · Next lesson — `git switch day-19/api-workflow`

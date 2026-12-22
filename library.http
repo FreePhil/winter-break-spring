@@ -26,3 +26,21 @@ X-Library: 1
 Content-Type: application/json
 
 {"bookId":1,"barcode":"DUNE-1"}
+
+### Borrow (replace copyId)
+POST {{base}}/loans?copyId=1
+Authorization: Basic sam demo
+X-Library: 1
+
+### History
+GET {{base}}/loans/me
+Authorization: Basic sam demo
+
+### Return
+PUT {{base}}/loans/1/return
+Authorization: Basic sam demo
+X-Library: 1
+
+### Staff view
+GET {{base}}/loans
+Authorization: Basic desk demo

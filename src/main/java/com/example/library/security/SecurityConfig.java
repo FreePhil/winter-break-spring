@@ -21,7 +21,12 @@ public class SecurityConfig {
                 request -> "1".equals(request.getHeader("X-Library"))))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(GET, "/api/books", "/api/books/**").permitAll()
-                .anyRequest().authenticated())
+                .requestMatchers("/api/users/**").hasRole("ADMIN")
+                .requestMatchers("/api/loans/*/return").hasAnyRole("STUDENT", "LIBRARIAN", "ADMIN")
+                .requestMatchers(GET, "/api/loans").authenticated() /* TODO staff only */
+                .requestMatchers("/api/loans/**").hasRole("STUDENT")
+                .requestMatchers("/api/**").hasAnyRole("LIBRARIAN", "ADMIN")
+                .anyRequest().denyAll())
             .httpBasic(withDefaults()).build();
     }
 

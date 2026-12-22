@@ -25,4 +25,11 @@ class SecurityIT extends Database {
         mvc.perform(post("/api/authors").with(httpBasic("desk", "demo")).header("X-Library", "1")
             .contentType("application/json").content("{}")).andExpect(status().isBadRequest());
     }
+
+    @Test void enforcesRolesAndOwnership() throws Exception {
+        mvc.perform(get("/api/loans").with(httpBasic("sam", "demo"))).andExpect(status().isForbidden());
+        mvc.perform(get("/api/loans").with(httpBasic("desk", "demo"))).andExpect(status().isOk());
+        mvc.perform(post("/api/authors").with(httpBasic("sam", "demo")).header("X-Library","1"))
+            .andExpect(status().isForbidden());
+    }
 }

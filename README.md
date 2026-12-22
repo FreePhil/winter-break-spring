@@ -1,28 +1,37 @@
-# Day 16 · Authenticate an HTTP request
+# Day 17 · Load identities from PostgreSQL
 
-**Reference solution** · Week 4 · 3 hours · [Course guide](GUIDE.md)
+**Exercise** · Week 4 · 3 hours · [Course guide](GUIDE.md)
 
-What happens before DispatcherServlet sees a protected request?
+How can we verify a password without storing it in clear text?
 
-Prerequisite — the concepts from `day-15/feature-packages`. By the end, demonstrate the behavior in `SecurityIT` and explain the result.
+Prerequisite — the concepts from `day-16/basic-security`. By the end, demonstrate the behavior in `SecurityIT` and explain the result.
 
-Check out `git switch day-16/basic-security-solution` from a clean tree. To inspect the changes without switching, run `git diff day-16/basic-security day-16/basic-security-solution -- src pom.xml library.http`. Windows uses `.\mvnw.cmd` instead of `./mvnw`.
+1. Save any work from the previous day. From the repository root, start a personal branch for this lesson. If it already exists, switch to it directly.
+
+```sh
+git switch day-17/database-login
+git switch -c student/day-17
+./mvnw -v
+```
+
+2. Read the named test and run it before editing. A failing starter is expected. Use the [setup and troubleshooting guide](GUIDE.md) if the toolchain fails. Windows users should substitute `.\mvnw.cmd` for `./mvnw`.
 
 ## Understand the design · 30 min
 
-Security filters read the Basic credentials, invoke an authentication provider and place the result in a security context. The first matching authorization rule wins. Reads of the public catalog stay open. The teaching API requires X-Library on writes without a CSRF token and allows no cross-origin clients.
+UserDetailsService locates a stored username, encoded secret, role and enabled flag. BCrypt stores a salt and cost in each hash. matches uses the stored parameters. Only the dev profile seeds demo accounts.
 
 ```mermaid
 flowchart LR
-HTTP --> Filters --> Authentication --> Authorization --> MVC
+Basic --> Provider --> UserDetailsService --> Members
+Provider --> BCrypt
 ```
 
 ## Guided build · 60 min
 
 Production code starts in `src/main/java/com/example/library`. The tests mirror that root under `src/test/java`. Compare the new scaffolding with yesterday’s solution using Git. Read [the executable example](src/test/java/com/example/library/SecurityIT.java) before opening the implementation.
 
-1. Use the dev profile on localhost. Compare a public GET with a POST carrying X-Library but no credentials. Inspect WWW-Authenticate.
-2. In security/SecurityConfig.java allow anonymous GET requests for the book collection and details. Keep other routes authenticated. Use desk and demo for this local lab.
+1. Compare yesterday’s in-memory service with security/SecurityConfig.java. Follow the dev seed into the members table. Read PasswordTest.
+2. Pass the stored hash to the UserDetails builder unchanged. Encode only when setting a password. Test the desk login.
 3. Predict the observable result before you run the focused check. Use a breakpoint at the changed line and inspect the input and output. Record one observation that confirms or contradicts your prediction.
 
 
@@ -30,22 +39,22 @@ Production code starts in `src/main/java/com/example/library`. The tests mirror 
 
 The starter supplies scaffolding. Use this sequence to understand each file or reconstruct it yourself.
 
-[SecurityConfig](src/main/java/com/example/library/security/SecurityConfig.java) → [SecurityIT](src/test/java/com/example/library/SecurityIT.java)
+[DemoAccounts](src/main/java/com/example/library/config/DemoAccounts.java) → [UserRepository](src/main/java/com/example/library/user/UserRepository.java) → [SecurityConfig](src/main/java/com/example/library/security/SecurityConfig.java) → [PasswordTest](src/test/java/com/example/library/PasswordTest.java)
 
-Compare the supplied changes with `git diff day-15/feature-packages-solution day-16/basic-security -- pom.xml src`.
+Compare the supplied changes with `git diff day-16/basic-security-solution day-17/database-login -- pom.xml src`.
 
-1. Provide a password encoder and a classroom user.
-2. Define a filter chain that permits catalog reads before the authenticated fallback.
-3. Enable HTTP Basic.
-4. Send the lab header for writes and compare anonymous and credentialed requests.
+1. Create local accounts only under dev.
+2. Fetch by username and translate a missing row into UsernameNotFoundException.
+3. Supply the stored credential, enabled state and role to the principal builder.
+4. Verify a real authenticated POST.
 
-**Expected result** — Anonymous search succeeds. Anonymous author creation gets 401 with the lab header. The desk account can create an author.
+**Expected result** — The valid password matches a salted hash. A different value fails.
 
-**Experiment** — Inspect the authentication challenge header with curl -i.
+**Experiment** — Inspect the password_hash column locally and explain why the application never sends it as JSON.
 
 ## Independent practice · 45 min
 
-Test a wrong password and a missing custom header separately. Observe 401 versus 403. Do not enable permissive CORS with this header-based design.
+Encode the same sample twice and compare hashes. Verify both with matches. Disable a test account and check a new login.
 
 ## Verification
 
@@ -64,22 +73,24 @@ Open library.http and execute the requests in order. Substitute actual IDs from 
 
 The focused check and full build must both pass. Read the assertion values in [SecurityIT](src/test/java/com/example/library/SecurityIT.java) and confirm the result with a second input. Spend about 30 minutes on tests and 15 on review on regular lesson days.
 
-**Troubleshooting** — A missing CSRF token or X-Library header can cause a 403 before a credential check.
+**Troubleshooting** — Activate dev for the manual lab. The seed skips existing usernames so restarting does not reset a changed account.
 
 ## Review
 
-Does Basic encrypt the password?
+Why does encoding an existing hash break login?
 
-**Answer** — No. Base64 is reversible. Use only demo credentials on loopback and require TLS beyond this lab.
+- [ ] I can explain the result in my own words.
+- [ ] I added a test or demonstration beyond the supplied case.
+- [ ] The full build passes and I have saved my work.
 
-Inspect [the change](src/main/java/com/example/library/security/SecurityConfig.java). The relevant excerpt is shown below.
-
-```java
-                request -> "1".equals(request.getHeader("X-Library"))))
-            .authorizeHttpRequests(auth -> auth
-                .requestMatchers(GET, "/api/books", "/api/books/**").permitAll()
-                .anyRequest().authenticated())
-            .httpBasic(withDefaults()).build();
+```sh
+git status
+git add src
+git add -u
+git commit -m "Complete day 17"
+git diff HEAD day-17/database-login-solution -- src pom.xml library.http
 ```
 
-[Further reading](https://docs.spring.io/spring-security/reference/servlet/authentication/passwords/basic.html) · Next lesson — `git switch day-17/database-login`
+Stage any new source files with `git add src` before committing. Check the solution README for the review answer.
+
+[Further reading](https://docs.spring.io/spring-security/reference/features/authentication/password-storage.html) · Next lesson — `git switch day-18/authorization`

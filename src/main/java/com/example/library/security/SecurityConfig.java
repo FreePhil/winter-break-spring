@@ -1,6 +1,7 @@
 package com.example.library.security;
 
 import com.example.library.user.User;
+import com.example.library.user.UserRepository;
 
 import org.springframework.context.annotation.*;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -24,9 +25,11 @@ public class SecurityConfig {
             .httpBasic(withDefaults()).build();
     }
 
-    @Bean UserDetailsService accounts(PasswordEncoder encoder) {
-        return new org.springframework.security.provisioning.InMemoryUserDetailsManager(
-            org.springframework.security.core.userdetails.User.withUsername("desk")
-                .password(encoder.encode("demo")).roles("LIBRARIAN").build());
+    @Bean UserDetailsService accounts(UserRepository users) {
+        return name -> {
+            var account = users.findByUsername(name).orElseThrow(() -> new UsernameNotFoundException(name));
+            return org.springframework.security.core.userdetails.User.withUsername(account.username)
+                .password(new BCryptPasswordEncoder().encode(account.passwordHash)) /* TODO use the stored credential */.roles(account.role).disabled(!account.enabled).build();
+        };
     }
 }

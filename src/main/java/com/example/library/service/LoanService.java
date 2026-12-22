@@ -31,7 +31,7 @@ public class LoanService {
         var copy = copies.findLockedById(copyId).orElseThrow();
         var today = LocalDate.now(clock);
         rules.check(member, copy, loans.findByMemberAndReturnedAtIsNull(member), today);
-        // TODO record the inventory transition.
+        copy.state = BookCopy.State.BORROWED;
         return loans.save(new Loan(member, copy, today, rules.loanDurationDays()));
     }
 

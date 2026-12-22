@@ -1,20 +1,12 @@
 # Day 12 · Protect the last available copy
 
-**Exercise** · Week 3 · 3 hours · [Course guide](GUIDE.md)
+**Reference solution** · Week 3 · 3 hours · [Course guide](GUIDE.md)
 
 What if both borrowers read AVAILABLE before either writes?
 
 Prerequisite — the concepts from `day-11/borrowing-tdd`. By the end, demonstrate the behavior in `LoanIT` and explain the result.
 
-1. Save any work from the previous day. From the repository root, start a personal branch for this lesson. If it already exists, switch to it directly.
-
-```sh
-git switch day-12/transactions
-git switch -c student/day-12
-./mvnw -v
-```
-
-2. Read the named test and run it before editing. A failing starter is expected. Use the [setup and troubleshooting guide](GUIDE.md) if the toolchain fails. Windows users should substitute `.\mvnw.cmd` for `./mvnw`.
+Check out `git switch day-12/transactions-solution` from a clean tree. To inspect the changes without switching, run `git diff day-12/transactions day-12/transactions-solution -- src pom.xml library.http`. Windows uses `.\mvnw.cmd` instead of `./mvnw`.
 
 ## Understand the design · 30 min
 
@@ -78,18 +70,16 @@ The focused check and full build must both pass. Read the assertion values in [L
 
 Why is a Java synchronized block insufficient across two servers?
 
-- [ ] I can explain the result in my own words.
-- [ ] I added a test or demonstration beyond the supplied case.
-- [ ] The full build passes and I have saved my work.
+**Answer** — Each process owns different monitors. Both applications share the database lock manager.
 
-```sh
-git status
-git add src
-git add -u
-git commit -m "Complete day 12"
-git diff HEAD day-12/transactions-solution -- src pom.xml library.http
+Inspect [the change](src/main/java/com/example/library/service/LoanService.java). The relevant excerpt is shown below.
+
+```java
+        var today = LocalDate.now(clock);
+        rules.check(member, copy, loans.findByMemberAndReturnedAtIsNull(member), today);
+        copy.state = BookCopy.State.BORROWED;
+        return loans.save(new Loan(member, copy, today, rules.loanDurationDays()));
+    }
 ```
-
-Stage any new source files with `git add src` before committing. Check the solution README for the review answer.
 
 [Further reading](https://docs.spring.io/spring-framework/reference/data-access/transaction.html) · Next lesson — `git switch day-13/dto-validation`

@@ -1,5 +1,6 @@
 package com.example.library;
 
+import java.time.*;
 import java.util.*;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
@@ -28,6 +29,7 @@ class WorkflowIT extends Database {
         return response.body();
     }
 
+    // TODO implement renewal to satisfy these black-box checks.
     @Test void lifecycle() throws Exception {
         var author = send("POST", "authors", "desk", json.writeValueAsString(Map.of("name","A")), 200);
         var book = send("POST", "books", "desk", json.writeValueAsString(Map.of(
@@ -37,6 +39,12 @@ class WorkflowIT extends Database {
         var loan = json.readTree(send("POST", "loans?copyId=" + copy, "sam", "", 200));
         String path = "loans/" + loan.get("id").asLong();
         send("PUT", path + "/return", "lee", "", 403);
+        send("POST", path + "/renew", "lee", "", 403);
+        send("POST", path + "/renew", "desk", "", 403);
+        var renewed = json.readTree(send("POST", path + "/renew", "sam", "", 200));
+        var expected = LocalDate.parse(loan.get("dueDate").asString()).plusDays(7);
+        assertEquals(expected.toString(), renewed.get("dueDate").asString());
+        send("POST", path + "/renew", "sam", "", 409);
         send("PUT", path + "/return", "sam", "", 200);
         send("PUT", path + "/return", "sam", "", 409);
         assertTrue(send("GET", "loans/me", "sam", "", 200).contains("returnedAt"));

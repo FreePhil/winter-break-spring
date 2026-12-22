@@ -1,51 +1,37 @@
-# Day 19 · Verify a complete workflow over HTTP
+# Day 20 · Independent assessment · renew a loan
 
-**Reference solution** · Week 4 · 3 hours · [Course guide](GUIDE.md)
+**Exercise** · Week 4 · 3 hours · [Course guide](GUIDE.md)
 
-What can a real port reveal that a mock cannot?
+Can you deliver an entire change from a business requirement?
 
-Prerequisite — the concepts from `day-18/authorization`. By the end, demonstrate the behavior in `WorkflowIT` and explain the result.
+Prerequisite — the concepts from `day-19/api-workflow`. By the end, demonstrate the behavior in `WorkflowIT` and explain the result.
 
-Check out `git switch day-19/api-workflow-solution` from a clean tree. To inspect the changes without switching, run `git diff day-19/api-workflow day-19/api-workflow-solution -- src pom.xml library.http`. Windows uses `.\mvnw.cmd` instead of `./mvnw`.
+## Assessment • 100 points
 
-## Understand the design · 30 min
+Implement `POST /api/loans/{id}/renew`. Only the active student who owns an open, unexpired loan may renew it. Extend the original deadline once by seven days, configurable in YAML. A loan due today qualifies. Preserve borrowing history. Reject another borrower and staff with 403, missing records with 404 and repeated, late or closed renewals with 409. Return the updated loan as JSON on success. An unauthenticated request with the lab header must receive 401.
 
-A random port starts the embedded server. Java HttpClient crosses the network boundary. The test uses generated keys from JSON so database sequences need no reset. JaCoCo instruments classes and records executed branches. Coverage can reveal gaps but cannot judge assertion quality.
+| Evidence | Points |
+|---|---:|
+| Correct dates, one renewal and eligibility rules | 25 |
+| Unit tests including edge dates | 20 |
+| PostgreSQL integration checks for persistence and rejection | 15 |
+| Endpoint and executable HTTP examples | 10 |
+| Upgrade an existing database without losing rows | 10 |
+| Role and ownership checks | 10 |
+| Readability, configuration and explanation | 10 |
 
-```mermaid
-flowchart LR
-HttpClient --> Server --> Security --> MVC --> PostgreSQL
+Use the supplied WorkflowIT as a minimum contract. Add your own tests. Submit your branch with the migration, YAML, code, tests and library.http. Budget 20 minutes for design, 90 for implementation, 50 for verification and 20 for a demonstration.
+1. Save any work from the previous day. From the repository root, start a personal branch for this lesson. If it already exists, switch to it directly.
+
+```sh
+git switch day-20/final-challenge
+git switch -c student/day-20
+./mvnw -v
 ```
 
-## Guided build · 60 min
+2. Read the named test and run it before editing. A failing starter is expected. Use the [setup and troubleshooting guide](GUIDE.md) if the toolchain fails. Windows users should substitute `.\mvnw.cmd` for `./mvnw`.
 
-Production code starts in `src/main/java/com/example/library`. The tests mirror that root under `src/test/java`. Compare the new scaffolding with yesterday’s solution using Git. Read [the executable example](src/test/java/com/example/library/WorkflowIT.java) before opening the implementation.
-
-1. Trace lifecycle in src/test/java/com/example/library/WorkflowIT.java. Compare it with the MockMvc security test. Find the code that selects the active borrower.
-2. Complete the missing real HTTP request to return the loan as sam. Keep the negative check for lee and the second return. Run verify.
-3. Predict the observable result before you run the focused check. Use a breakpoint at the changed line and inspect the input and output. Record one observation that confirms or contradicts your prediction.
-
-
-### Rebuild the feature from the previous checkpoint
-
-The starter supplies scaffolding. Use this sequence to understand each file or reconstruct it yourself.
-
-[WorkflowIT](src/test/java/com/example/library/WorkflowIT.java) → [SecurityIT](src/test/java/com/example/library/SecurityIT.java)
-
-Compare the supplied changes with `git diff day-18/authorization-solution day-19/api-workflow -- pom.xml src`.
-
-1. Start the random-port server and dev accounts in the test context.
-2. Send HTTP requests for an author, a book and a copy in sequence.
-3. Use their returned identifiers.
-4. Borrow, deny a second user, return as owner and verify history.
-
-**Expected result** — A return by lee fails with 403. A return by sam succeeds exactly once. Repeating it yields 409.
-
-**Experiment** — Change one expected status deliberately and inspect how the method and path help diagnose the failure.
-
-## Independent practice · 45 min
-
-Open target/site/jacoco/index.html. Identify one untested policy branch. Add a focused assertion, rebuild and compare coverage. Explain why a false assertion must still fail at 100 percent coverage.
+Read [the supplied HTTP contract](src/test/java/com/example/library/WorkflowIT.java). Start from the working day 19 feature set. The new contract is expected to fail until you implement the endpoint.
 
 ## Verification
 
@@ -64,22 +50,24 @@ Open library.http and execute the requests in order. Substitute actual IDs from 
 
 The focused check and full build must both pass. Read the assertion values in [WorkflowIT](src/test/java/com/example/library/WorkflowIT.java) and confirm the result with a second input. Spend about 30 minutes on tests and 15 on review on regular lesson days.
 
-**Troubleshooting** — Use the injected random port. A hard-coded 8080 might silently hit a developer’s application.
+**Troubleshooting** — Use a deterministic date in policy tests. Include the due date itself as a boundary.
 
 ## Review
 
-Why avoid assuming the first generated ID equals one?
+Why extend the old due date rather than today?
 
-**Answer** — Sequences can advance even when transactions roll back. A test should use the actual response.
+- [ ] I can explain the result in my own words.
+- [ ] I added a test or demonstration beyond the supplied case.
+- [ ] The full build passes and I have saved my work.
 
-Inspect [the change](src/test/java/com/example/library/WorkflowIT.java). The relevant excerpt is shown below.
-
-```java
-        String path = "loans/" + loan.get("id").asLong();
-        send("PUT", path + "/return", "lee", "", 403);
-        send("PUT", path + "/return", "sam", "", 200);
-        send("PUT", path + "/return", "sam", "", 409);
-        assertTrue(send("GET", "loans/me", "sam", "", 200).contains("returnedAt"));
+```sh
+git status
+git add src
+git add -u
+git commit -m "Complete day 20"
+git diff HEAD day-20/final-challenge-solution -- src pom.xml library.http
 ```
 
-[Further reading](https://www.jacoco.org/jacoco/trunk/doc/maven.html) · Next lesson — `git switch day-20/final-challenge`
+Stage any new source files with `git add src` before committing. Check the solution README for the review answer.
+
+[Further reading](https://docs.spring.io/spring-boot/reference/testing/index.html) · Return to `git switch main` after saving your work.

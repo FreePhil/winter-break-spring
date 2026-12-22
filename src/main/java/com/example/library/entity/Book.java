@@ -1,5 +1,6 @@
 package com.example.library.entity;
 
+import java.util.*;
 
 import jakarta.persistence.*;
 @Entity
@@ -11,6 +12,14 @@ public class Book {
     public String isbn;
     @Column(nullable = false)
     public String title;
+
+    @ManyToMany
+    @JoinTable(name = "book_author", joinColumns = @JoinColumn(name = "book_id"),
+        inverseJoinColumns = @JoinColumn(name = "author_id"))
+    public Set<Author> authors = new LinkedHashSet<>();
+
+    @OneToMany(mappedBy = "book")
+    public List<BookCopy> copies = new ArrayList<>();
 
     protected Book() {}
     public Book(String isbn, String title) {

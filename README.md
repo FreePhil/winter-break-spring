@@ -1,28 +1,37 @@
-# Day 07 · Persist a title and search it
+# Day 08 · Map shared authors and physical copies
 
-**Reference solution** · Week 2 · 3 hours · [Course guide](GUIDE.md)
+**Exercise** · Week 2 · 3 hours · [Course guide](GUIDE.md)
 
-Who writes the SQL when the repository has no implementation class?
+How can three people write one book and one person write several books?
 
-Prerequisite — the concepts from `day-06/postgres-containers`. By the end, demonstrate the behavior in `MappingIT` and explain the result.
+Prerequisite — the concepts from `day-07/jpa-basics`. By the end, demonstrate the behavior in `MappingIT` and explain the result.
 
-Check out `git switch day-07/jpa-basics-solution` from a clean tree. To inspect the changes without switching, run `git diff day-07/jpa-basics day-07/jpa-basics-solution -- src pom.xml library.http`. Windows uses `.\mvnw.cmd` instead of `./mvnw`.
+1. Save any work from the previous day. From the repository root, start a personal branch for this lesson. If it already exists, switch to it directly.
+
+```sh
+git switch day-08/book-authors
+git switch -c student/day-08
+./mvnw -v
+```
+
+2. Read the named test and run it before editing. A failing starter is expected. Use the [setup and troubleshooting guide](GUIDE.md) if the toolchain fails. Windows users should substitute `.\mvnw.cmd` for `./mvnw`.
 
 ## Understand the design · 30 min
 
-JPA describes mappings. Hibernate tracks managed entities in a persistence context and issues SQL. Spring Data creates a proxy that parses repository method names. An identity column supplies an ID on insert. The web endpoint now reads PostgreSQL, so an empty catalog is expected.
+Book owns the join table. Author.books names the owning Java field via mappedBy. A copy has its own barcode and one book foreign key. Removing a join row must preserve a shared author. Avoid cascading REMOVE across authors.
 
 ```mermaid
 flowchart LR
-Controller --> RepositoryProxy --> Hibernate --> PostgreSQL
+Book --> BookAuthor --> Author
+Book --> BookCopy
 ```
 
 ## Guided build · 60 min
 
 Production code starts in `src/main/java/com/example/library`. The tests mirror that root under `src/test/java`. Compare the new scaffolding with yesterday’s solution using Git. Read [the executable example](src/test/java/com/example/library/MappingIT.java) before opening the implementation.
 
-1. Read entity/Book.java and identify the generated key and unique ISBN. Locate the search call in MappingIT.
-2. Restore case-insensitive containment in repository/BookRepository.java. If you change the method name, update the controller and test as well. Look for the generated where clause.
+1. Sketch book_id and author_id as the join key. Inspect the BookCopy foreign key and the inverse Book.copies collection.
+2. In entity/Author.java point mappedBy to the collection on Book. Inspect @JoinTable on the owning side. Flush and clear before traversing the inverse side.
 3. Predict the observable result before you run the focused check. Use a breakpoint at the changed line and inspect the input and output. Record one observation that confirms or contradicts your prediction.
 
 
@@ -30,22 +39,24 @@ Production code starts in `src/main/java/com/example/library`. The tests mirror 
 
 The starter supplies scaffolding. Use this sequence to understand each file or reconstruct it yourself.
 
-[Book](src/main/java/com/example/library/entity/Book.java) → [BookRepository](src/main/java/com/example/library/repository/BookRepository.java) → [BookController](src/main/java/com/example/library/controller/BookController.java) → [MappingIT](src/test/java/com/example/library/MappingIT.java)
+[Author](src/main/java/com/example/library/entity/Author.java) → [Book](src/main/java/com/example/library/entity/Book.java) → [BookCopy](src/main/java/com/example/library/entity/BookCopy.java) → [MappingIT](src/test/java/com/example/library/MappingIT.java)
 
-Compare the supplied changes with `git diff day-06/postgres-containers-solution day-07/jpa-basics -- pom.xml src`.
+Compare the supplied changes with `git diff day-07/jpa-basics-solution day-08/book-authors -- pom.xml src`.
 
-1. Replace the memory catalog with a JPA entity and generated Long ID.
-2. Extend JpaRepository.
-3. Save a known title, search by a partial title, then wire the controller to return just the titles.
-4. Configure the slice to keep the PostgreSQL connection.
+1. Create the author entity first.
+2. Add the owning set and name both join columns on Book.
+3. Refer back from Author.
+4. Add a many-to-one book field on BookCopy.
+5. Save both endpoints before creating links.
+6. Flush and reload.
 
-**Expected result** — A partial uppercase query finds a mixed-case title.
+**Expected result** — The first book has three authors and one copy. One author still has a second book after the link is removed.
 
-**Experiment** — Run docker compose exec db psql -U library -c "select * from books" during manual startup. Why are test rows absent?
+**Experiment** — Count inserts into book_author in the SQL log.
 
 ## Independent practice · 45 min
 
-Add an update followed by flush and clear. Reload by id, assert the new title, then delete and check findById. Compare results with a managed object read before clear.
+Add a repository query to find books by author ID. Check three authors, a shared author and removal from just one book. Inspect SQL after mutating only the inverse side.
 
 ## Verification
 
@@ -64,21 +75,24 @@ Open library.http and execute the requests in order. Substitute actual IDs from 
 
 The focused check and full build must both pass. Read the assertion values in [MappingIT](src/test/java/com/example/library/MappingIT.java) and confirm the result with a second input. Spend about 30 minutes on tests and 15 on review on regular lesson days.
 
-**Troubleshooting** — create-drop is for the disposable course database only. Stopping the app drops its tables.
+**Troubleshooting** — mappedBy uses the Java attribute name, not a column name. Lazy collections require an open persistence context.
 
 ## Review
 
-Why can checking a field immediately after assignment mislead us?
+Why does changing the inverse side alone lose an association?
 
-**Answer** — The first-level cache can return the same object. A clear followed by a reload checks the stored row.
+- [ ] I can explain the result in my own words.
+- [ ] I added a test or demonstration beyond the supplied case.
+- [ ] The full build passes and I have saved my work.
 
-Inspect [the change](src/main/java/com/example/library/repository/BookRepository.java). The relevant excerpt is shown below.
-
-```java
-import org.springframework.data.jpa.repository.JpaRepository;
-public interface BookRepository extends JpaRepository<Book, Long> {
-    List<Book> findByTitleContainingIgnoreCase(String title);
-}
+```sh
+git status
+git add src
+git add -u
+git commit -m "Complete day 08"
+git diff HEAD day-08/book-authors-solution -- src pom.xml library.http
 ```
 
-[Further reading](https://docs.spring.io/spring-data/jpa/reference/jpa/query-methods.html) · Next lesson — `git switch day-08/book-authors`
+Stage any new source files with `git add src` before committing. Check the solution README for the review answer.
+
+[Further reading](https://jakarta.ee/specifications/persistence/) · Next lesson — `git switch day-09/loan-history`

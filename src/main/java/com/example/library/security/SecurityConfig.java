@@ -19,7 +19,7 @@ public class SecurityConfig {
         return http.csrf(csrf -> csrf.ignoringRequestMatchers(
                 request -> "1".equals(request.getHeader("X-Library"))))
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers(GET, "/api/books", "/api/books/**").authenticated() /* TODO public reads */
+                .requestMatchers(GET, "/api/books", "/api/books/**").permitAll()
                 .anyRequest().authenticated())
             .httpBasic(withDefaults()).build();
     }

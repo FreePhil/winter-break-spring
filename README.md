@@ -1,20 +1,12 @@
 # Day 16 · Authenticate an HTTP request
 
-**Exercise** · Week 4 · 3 hours · [Course guide](GUIDE.md)
+**Reference solution** · Week 4 · 3 hours · [Course guide](GUIDE.md)
 
 What happens before DispatcherServlet sees a protected request?
 
 Prerequisite — the concepts from `day-15/feature-packages`. By the end, demonstrate the behavior in `SecurityIT` and explain the result.
 
-1. Save any work from the previous day. From the repository root, start a personal branch for this lesson. If it already exists, switch to it directly.
-
-```sh
-git switch day-16/basic-security
-git switch -c student/day-16
-./mvnw -v
-```
-
-2. Read the named test and run it before editing. A failing starter is expected. Use the [setup and troubleshooting guide](GUIDE.md) if the toolchain fails. Windows users should substitute `.\mvnw.cmd` for `./mvnw`.
+Check out `git switch day-16/basic-security-solution` from a clean tree. To inspect the changes without switching, run `git diff day-16/basic-security day-16/basic-security-solution -- src pom.xml library.http`. Windows uses `.\mvnw.cmd` instead of `./mvnw`.
 
 ## Understand the design · 30 min
 
@@ -78,18 +70,16 @@ The focused check and full build must both pass. Read the assertion values in [S
 
 Does Basic encrypt the password?
 
-- [ ] I can explain the result in my own words.
-- [ ] I added a test or demonstration beyond the supplied case.
-- [ ] The full build passes and I have saved my work.
+**Answer** — No. Base64 is reversible. Use only demo credentials on loopback and require TLS beyond this lab.
 
-```sh
-git status
-git add src
-git add -u
-git commit -m "Complete day 16"
-git diff HEAD day-16/basic-security-solution -- src pom.xml library.http
+Inspect [the change](src/main/java/com/example/library/security/SecurityConfig.java). The relevant excerpt is shown below.
+
+```java
+                request -> "1".equals(request.getHeader("X-Library"))))
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers(GET, "/api/books", "/api/books/**").permitAll()
+                .anyRequest().authenticated())
+            .httpBasic(withDefaults()).build();
 ```
-
-Stage any new source files with `git add src` before committing. Check the solution README for the review answer.
 
 [Further reading](https://docs.spring.io/spring-security/reference/servlet/authentication/passwords/basic.html) · Next lesson — `git switch day-17/database-login`

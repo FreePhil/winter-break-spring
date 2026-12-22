@@ -1,6 +1,4 @@
-package com.example.library.service;
-// TODO Move this class to the book package.
-import com.example.library.book.*;
+package com.example.library.book;
 
 import com.example.library.author.Author;
 import com.example.library.author.AuthorRepository;

@@ -1,20 +1,12 @@
 # Day 15 · Refactor without changing behavior
 
-**Exercise** · Week 3 · 3 hours · [Course guide](GUIDE.md)
+**Reference solution** · Week 3 · 3 hours · [Course guide](GUIDE.md)
 
 What files change together when a new lending rule arrives?
 
 Prerequisite — the concepts from `day-14/rest-errors`. By the end, demonstrate the behavior in `CatalogTest` and explain the result.
 
-1. Save any work from the previous day. From the repository root, start a personal branch for this lesson. If it already exists, switch to it directly.
-
-```sh
-git switch day-15/feature-packages
-git switch -c student/day-15
-./mvnw -v
-```
-
-2. Read the named test and run it before editing. A failing starter is expected. Use the [setup and troubleshooting guide](GUIDE.md) if the toolchain fails. Windows users should substitute `.\mvnw.cmd` for `./mvnw`.
+Check out `git switch day-15/feature-packages-solution` from a clean tree. To inspect the changes without switching, run `git diff day-15/feature-packages day-15/feature-packages-solution -- src pom.xml library.http`. Windows uses `.\mvnw.cmd` instead of `./mvnw`.
 
 ## Understand the design · 30 min
 
@@ -41,7 +33,7 @@ Production code starts in `src/main/java/com/example/library`. The tests mirror 
 
 The starter supplies scaffolding. Use this sequence to understand each file or reconstruct it yourself.
 
-[BookController](src/main/java/com/example/library/book/BookController.java) → [CatalogService](src/main/java/com/example/library/service/CatalogService.java) → [BookRepository](src/main/java/com/example/library/book/BookRepository.java) → [CatalogTest](src/test/java/com/example/library/CatalogTest.java)
+[BookController](src/main/java/com/example/library/book/BookController.java) → [CatalogService](src/main/java/com/example/library/book/CatalogService.java) → [BookRepository](src/main/java/com/example/library/book/BookRepository.java) → [CatalogTest](src/test/java/com/example/library/CatalogTest.java)
 
 Compare the supplied changes with `git diff day-14/rest-errors-solution day-15/feature-packages -- pom.xml src`.
 
@@ -82,18 +74,8 @@ The focused check and full build must both pass. Read the assertion values in [C
 
 Why keep LibraryApplication above every feature?
 
-- [ ] I can explain the result in my own words.
-- [ ] I added a test or demonstration beyond the supplied case.
-- [ ] The full build passes and I have saved my work.
+**Answer** — Default scanning starts at that package and descends into subpackages. A sibling may be invisible.
 
-```sh
-git status
-git add src
-git add -u
-git commit -m "Complete day 15"
-git diff HEAD day-15/feature-packages-solution -- src pom.xml library.http
-```
-
-Stage any new source files with `git add src` before committing. Check the solution README for the review answer.
+The service now shares a package with BookController. The package assertion checks the destination while the mapping test protects behavior.
 
 [Further reading](https://docs.spring.io/spring-boot/reference/using/structuring-your-code.html) · Next lesson — `git switch day-16/basic-security`

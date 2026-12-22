@@ -1,20 +1,12 @@
 # Day 06 · Two databases with different jobs
 
-**Exercise** · Week 2 · 3 hours · [Course guide](GUIDE.md)
+**Reference solution** · Week 2 · 3 hours · [Course guide](GUIDE.md)
 
 How do we keep tests away from a developer’s records?
 
 Prerequisite — the concepts from `day-05/spring-web-mvc`. By the end, demonstrate the behavior in `PostgresIT` and explain the result.
 
-1. Save any work from the previous day. From the repository root, start a personal branch for this lesson. If it already exists, switch to it directly.
-
-```sh
-git switch day-06/postgres-containers
-git switch -c student/day-06
-./mvnw -v
-```
-
-2. Read the named test and run it before editing. A failing starter is expected. Use the [setup and troubleshooting guide](GUIDE.md) if the toolchain fails. Windows users should substitute `.\mvnw.cmd` for `./mvnw`.
+Check out `git switch day-06/postgres-containers-solution` from a clean tree. To inspect the changes without switching, run `git diff day-06/postgres-containers day-06/postgres-containers-solution -- src pom.xml library.http`. Windows uses `.\mvnw.cmd` instead of `./mvnw`.
 
 ## Understand the design · 30 min
 
@@ -79,18 +71,16 @@ The focused check and full build must both pass. Read the assertion values in [P
 
 Why avoid localhost:55432 in an integration test?
 
-- [ ] I can explain the result in my own words.
-- [ ] I added a test or demonstration beyond the supplied case.
-- [ ] The full build passes and I have saved my work.
+**Answer** — It couples tests to a persistent database. The container supplies its own port and credentials.
 
-```sh
-git status
-git add src
-git add -u
-git commit -m "Complete day 06"
-git diff HEAD day-06/postgres-containers-solution -- src pom.xml library.http
+Inspect [the change](src/test/java/com/example/library/Database.java). The relevant excerpt is shown below.
+
+```java
+    static void connect(DynamicPropertyRegistry properties) {
+        db.start();
+        properties.add("spring.datasource.url", db::getJdbcUrl);
+        properties.add("spring.datasource.username", db::getUsername);
+        properties.add("spring.datasource.password", db::getPassword);
 ```
-
-Stage any new source files with `git add src` before committing. Check the solution README for the review answer.
 
 [Further reading](https://java.testcontainers.org/) · Next lesson — `git switch day-07/jpa-basics`

@@ -10,7 +10,7 @@ abstract class Database {
     @DynamicPropertySource
     static void connect(DynamicPropertyRegistry properties) {
         db.start();
-        properties.add("spring.datasource.url", () -> "jdbc:postgresql://localhost:1/unconfigured" /* TODO use the mapped URL */);
+        properties.add("spring.datasource.url", db::getJdbcUrl);
         properties.add("spring.datasource.username", db::getUsername);
         properties.add("spring.datasource.password", db::getPassword);
     }

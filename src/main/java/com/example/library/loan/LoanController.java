@@ -40,4 +40,9 @@ public class LoanController {
             .anyMatch(a -> Set.of("ROLE_ADMIN", "ROLE_LIBRARIAN").contains(a.getAuthority()));
         service.giveBack(id, actor.getName(), staff);
     }
+
+    @PostMapping("/{id}/renew")
+    public View renew(@PathVariable Long id, Authentication actor) {
+        return View.of(service.renew(id, actor.getName()));
+    }
 }

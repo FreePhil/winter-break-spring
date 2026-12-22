@@ -29,7 +29,6 @@ class WorkflowIT extends Database {
         return response.body();
     }
 
-    // TODO implement renewal to satisfy these black-box checks.
     @Test void lifecycle() throws Exception {
         var author = send("POST", "authors", "desk", json.writeValueAsString(Map.of("name","A")), 200);
         var book = send("POST", "books", "desk", json.writeValueAsString(Map.of(

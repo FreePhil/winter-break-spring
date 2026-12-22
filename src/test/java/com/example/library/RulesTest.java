@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class RulesTest {
-    final Rules rules = new Rules(5, 14, true);
+    final Rules rules = new Rules(5, 14, true, 7);
     final LocalDate today = LocalDate.of(2026, 1, 1);
     final User member = new User("sam", "unused", "STUDENT");
     final BookCopy copy = new BookCopy(new Book("1", "Emma"), "A");
@@ -32,5 +32,17 @@ class RulesTest {
         assertThrows(IllegalStateException.class, () -> rules.check(member, second, List.of(loan), today.plusDays(15)));
         member.enabled = false;
         assertThrows(IllegalStateException.class, () -> rules.check(member, copy, List.of(), today));
+    }
+
+    @Test void extendsOriginalDeadlineOnlyOnce() {
+        rules.renew(loan, today);
+        assertEquals(today.plusDays(21), loan.dueDate);
+        assertThrows(IllegalStateException.class, () -> rules.renew(loan, today));
+    }
+
+    @Test void rejectsLateAndClosedLoans() {
+        assertThrows(IllegalStateException.class, () -> rules.renew(loan, today.plusDays(15)));
+        loan.returnedAt = today;
+        assertThrows(IllegalStateException.class, () -> rules.renew(loan, today));
     }
 }

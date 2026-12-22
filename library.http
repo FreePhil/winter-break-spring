@@ -36,6 +36,11 @@ X-Library: 1
 GET {{base}}/loans/me
 Authorization: Basic sam demo
 
+### Renew before returning
+POST {{base}}/loans/1/renew
+Authorization: Basic sam demo
+X-Library: 1
+
 ### Return
 PUT {{base}}/loans/1/return
 Authorization: Basic sam demo

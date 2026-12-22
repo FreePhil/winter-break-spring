@@ -40,4 +40,11 @@ public class LoanService {
         loan.returnedAt = LocalDate.now(clock);
         loan.copy.state = BookCopy.State.AVAILABLE;
     }
+
+    public Loan renew(Long id, String actor) {
+        var loan = loans.findLockedById(id).orElseThrow();
+        if (!loan.member.username.equals(actor)) throw new SecurityException("Different borrower");
+        rules.renew(loan, LocalDate.now(clock));
+        return loan;
+    }
 }

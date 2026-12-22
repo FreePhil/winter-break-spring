@@ -18,6 +18,7 @@ public class Loan {
     public LocalDate borrowedAt;
     public LocalDate dueDate;
     public LocalDate returnedAt;
+    public int renewals;
 
     protected Loan() {}
     public Loan(User member, BookCopy copy, LocalDate today, int days) {

@@ -1,6 +1,6 @@
 # Day 20 · Independent assessment · renew a loan
 
-**Exercise** · Week 4 · 3 hours · [Course guide](GUIDE.md)
+**Reference solution** · Week 4 · 3 hours · [Course guide](GUIDE.md)
 
 Can you deliver an entire change from a business requirement?
 
@@ -21,17 +21,46 @@ Implement `POST /api/loans/{id}/renew`. Only the active student who owns an open
 | Readability, configuration and explanation | 10 |
 
 Use the supplied WorkflowIT as a minimum contract. Add your own tests. Submit your branch with the migration, YAML, code, tests and library.http. Budget 20 minutes for design, 90 for implementation, 50 for verification and 20 for a demonstration.
-1. Save any work from the previous day. From the repository root, start a personal branch for this lesson. If it already exists, switch to it directly.
+Check out `git switch day-20/final-challenge-solution` from a clean tree. To inspect the changes without switching, run `git diff day-20/final-challenge day-20/final-challenge-solution -- src pom.xml library.http`. Windows uses `.\mvnw.cmd` instead of `./mvnw`.
 
-```sh
-git switch day-20/final-challenge
-git switch -c student/day-20
-./mvnw -v
+## Understand the design · 30 min
+
+A renewal preserves the original borrowing event. An eligible student extends the existing deadline once. The limit must hold even when two requests arrive close together. Treat the API contract and grading criteria below as the specification.
+
+```mermaid
+flowchart LR
+Student --> Renewal --> Loan --> History
 ```
 
-2. Read the named test and run it before editing. A failing starter is expected. Use the [setup and troubleshooting guide](GUIDE.md) if the toolchain fails. Windows users should substitute `.\mvnw.cmd` for `./mvnw`.
+## Guided build · 60 min
 
-Read [the supplied HTTP contract](src/test/java/com/example/library/WorkflowIT.java). Start from the working day 19 feature set. The new contract is expected to fail until you implement the endpoint.
+Production code starts in `src/main/java/com/example/library`. The tests mirror that root under `src/test/java`. Compare the new scaffolding with yesterday’s solution using Git. Read [the executable example](src/test/java/com/example/library/WorkflowIT.java) before opening the implementation.
+
+1. Read the assessment and inspect the previous implementation. Choose your own design and write down its invariants.
+2. Implement the change independently. No guided code is provided today.
+3. Predict the observable result before you run the focused check. Use a breakpoint at the changed line and inspect the input and output. Record one observation that confirms or contradicts your prediction.
+
+
+### Rebuild the feature from the previous checkpoint
+
+The starter supplies scaffolding. Use this sequence to understand each file or reconstruct it yourself.
+
+[Loan](src/main/java/com/example/library/loan/Loan.java) → [Rules](src/main/java/com/example/library/loan/Rules.java) → [LoanService](src/main/java/com/example/library/loan/LoanService.java) → [LoanController](src/main/java/com/example/library/loan/LoanController.java) → [WorkflowIT](src/test/java/com/example/library/WorkflowIT.java)
+
+Compare the supplied changes with `git diff day-19/api-workflow-solution day-20/final-challenge -- pom.xml src`.
+
+1. Read the migration and policy before tracing the HTTP handler.
+2. The service loads a locked row and enforces ownership.
+3. The policy updates the counter and deadline together.
+4. The HTTP test verifies the saved state with a second request.
+
+**Expected result** — The first successful renewal adds exactly seven days to the old deadline and a second attempt receives 409.
+
+**Experiment** — Extend the test so a loan due today qualifies and one due yesterday fails.
+
+## Independent practice · 45 min
+
+Demonstrate an allowed renewal and at least three denied cases. Explain your concurrency choice and give another student reproducible HTTP examples.
 
 ## Verification
 
@@ -56,18 +85,8 @@ The focused check and full build must both pass. Read the assertion values in [W
 
 Why extend the old due date rather than today?
 
-- [ ] I can explain the result in my own words.
-- [ ] I added a test or demonstration beyond the supplied case.
-- [ ] The full build passes and I have saved my work.
+**Answer** — An early renewal should retain every remaining day. The new date equals the previous deadline plus the configured extension.
 
-```sh
-git status
-git add src
-git add -u
-git commit -m "Complete day 20"
-git diff HEAD day-20/final-challenge-solution -- src pom.xml library.http
-```
-
-Stage any new source files with `git add src` before committing. Check the solution README for the review answer.
+The service locks the selected loan before checking its owner. Rules.renew changes the managed row, and the transaction commits the counter with the new deadline. V7 gives existing rows zero renewals. The workflow checks access before and after the first successful request.
 
 [Further reading](https://docs.spring.io/spring-boot/reference/testing/index.html) · Return to `git switch main` after saving your work.

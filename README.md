@@ -1,30 +1,37 @@
-# Day 02 · Replace a hard-coded dependency
+# Day 03 · Let a container assemble the service
 
-**Reference solution** · Week 1 · 3 hours · [Course guide](GUIDE.md)
+**Exercise** · Week 1 · 3 hours · [Course guide](GUIDE.md)
 
-How can a test search books that are absent from the sample catalog?
+Who decides when objects are created and reused?
 
-Prerequisite — the concepts from `day-01/maven-basics`. By the end, demonstrate the behavior in `BookServiceTest` and explain the result.
+Prerequisite — the concepts from `day-02/dependency-injection`. By the end, demonstrate the behavior in `ContextTest` and explain the result.
 
-Check out `git switch day-02/dependency-injection-solution` from a clean tree. To inspect the changes without switching, run `git diff day-02/dependency-injection day-02/dependency-injection-solution -- src pom.xml library.http`. Windows uses `.\mvnw.cmd` instead of `./mvnw`.
+1. Save any work from the previous day. From the repository root, start a personal branch for this lesson. If it already exists, switch to it directly.
+
+```sh
+git switch day-03/spring-core
+git switch -c student/day-03
+./mvnw -v
+```
+
+2. Read the named test and run it before editing. A failing starter is expected. Use the [setup and troubleshooting guide](GUIDE.md) if the toolchain fails. Windows users should substitute `.\mvnw.cmd` for `./mvnw`.
 
 ## Understand the design · 30 min
 
-A service that constructs its own repository chooses both the search algorithm and storage. An interface separates these responsibilities. Constructor injection lets the caller select the implementation and keeps the field final. This is dependency inversion in practice.
+An ApplicationContext stores bean definitions and resolves factory method arguments by type. The default singleton scope means one managed instance per bean definition per context. Closing the context gives it a chance to call destruction callbacks.
 
 ```mermaid
 flowchart LR
-Main --> BookService --> Catalog
-MemoryCatalog -. implements .-> Catalog
-Mock -. implements .-> Catalog
+Context --> catalog
+Context --> books --> catalog
 ```
 
 ## Guided build · 60 min
 
-Production code starts in `src/main/java/com/example/library`. The tests mirror that root under `src/test/java`. Compare the new scaffolding with yesterday’s solution using Git. Read [the executable example](src/test/java/com/example/library/BookServiceTest.java) before opening the implementation.
+Production code starts in `src/main/java/com/example/library`. The tests mirror that root under `src/test/java`. Compare the new scaffolding with yesterday’s solution using Git. Read [the executable example](src/test/java/com/example/library/ContextTest.java) before opening the implementation.
 
-1. Compare yesterday’s service with repository/Catalog.java. Find the only method that the search needs.
-2. Pass the constructor argument into the field in service/BookService.java. Follow the production wiring in LibraryApplication and compare it with mock and when in the test.
+1. Read the two factory methods in LibraryApplication. Circle the parameter Spring needs before it can call books.
+2. Register the service factory with @Bean and let Spring supply Catalog. Retrieve the service twice from the same context.
 3. Predict the observable result before you run the focused check. Use a breakpoint at the changed line and inspect the input and output. Record one observation that confirms or contradicts your prediction.
 
 
@@ -32,55 +39,57 @@ Production code starts in `src/main/java/com/example/library`. The tests mirror 
 
 The starter supplies scaffolding. Use this sequence to understand each file or reconstruct it yourself.
 
-[Catalog](src/main/java/com/example/library/repository/Catalog.java) → [MemoryCatalog](src/main/java/com/example/library/repository/MemoryCatalog.java) → [BookService](src/main/java/com/example/library/service/BookService.java) → [LibraryApplication](src/main/java/com/example/library/LibraryApplication.java)
+[LibraryApplication](src/main/java/com/example/library/LibraryApplication.java) → [ContextTest](src/test/java/com/example/library/ContextTest.java)
 
-Compare the supplied changes with `git diff day-01/maven-basics-solution day-02/dependency-injection -- pom.xml src`.
+Compare the supplied changes with `git diff day-02/dependency-injection-solution day-03/spring-core -- pom.xml src`.
 
-1. Extract all() into a one-method interface.
-2. Make the memory adapter implement it.
-3. Move object construction into main.
-4. Supply a different catalog in the test and verify the interaction.
+1. Replace new calls in main with an annotation-based context in try-with-resources.
+2. Register the memory adapter under the interface.
+3. Declare a factory that consumes that interface.
+4. Request the service by class.
 
-**Expected result** — A test-only title can be found even though it never appears in MemoryCatalog.
+**Expected result** — Two lookups in one context yield the same reference.
 
-**Experiment** — Try an empty repository with () -> List.of().
+**Experiment** — What happens if two Catalog beans qualify for the same parameter?
 
 ## Independent practice · 45 min
 
-Stub an empty catalog, then two matching titles. Verify that one search consults the catalog once. Try replacing the mock with a lambda.
+Temporarily add @Scope("prototype") to the service. Predict the identity assertion, run it and restore singleton scope. Compare two independently created contexts.
 
 ## Verification
 
 ```sh
-./mvnw "-Dtest=BookServiceTest" test
+./mvnw "-Dtest=ContextTest" test
 ```
 
 Run the full build first.
 
 ```sh
 ./mvnw clean verify
-java -cp target/classes com.example.library.LibraryApplication
+./mvnw org.codehaus.mojo:exec-maven-plugin:3.6.2:java -Dexec.mainClass=com.example.library.LibraryApplication
 ```
 The process should exit normally.
 
-The focused check and full build must both pass. Read the assertion values in [BookServiceTest](src/test/java/com/example/library/BookServiceTest.java) and confirm the result with a second input. Spend about 30 minutes on tests and 15 on review on regular lesson days.
+The focused check and full build must both pass. Read the assertion values in [ContextTest](src/test/java/com/example/library/ContextTest.java) and confirm the result with a second input. Spend about 30 minutes on tests and 15 on review on regular lesson days.
 
-**Troubleshooting** — Creating a new MemoryCatalog inside the service bypasses the stub and breaks the test.
+**Troubleshooting** — A NoSuchBeanDefinitionException names the missing type. Check the factory annotation before changing constructors.
 
 ## Review
 
-Does constructor injection require Spring?
+Why can a valid Java method be invisible to Spring?
 
-**Answer** — No. Ordinary Java supplies the argument here. Spring can automate the same wiring later.
+- [ ] I can explain the result in my own words.
+- [ ] I added a test or demonstration beyond the supplied case.
+- [ ] The full build passes and I have saved my work.
 
-Inspect [the change](src/main/java/com/example/library/service/BookService.java). The relevant excerpt is shown below.
-
-```java
-
-    public BookService(Catalog catalog) {
-        this.catalog = catalog;
-    }
-
+```sh
+git status
+git add src
+git add -u
+git commit -m "Complete day 03"
+git diff HEAD day-03/spring-core-solution -- src pom.xml library.http
 ```
 
-[Further reading](https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html) · Next lesson — `git switch day-03/spring-core`
+Stage any new source files with `git add src` before committing. Check the solution README for the review answer.
+
+[Further reading](https://docs.spring.io/spring-framework/reference/core/beans.html) · Next lesson — `git switch day-04/spring-boot`

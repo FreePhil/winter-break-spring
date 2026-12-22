@@ -14,6 +14,6 @@ public class BookController {
 
     @GetMapping
     public List<Book> list(@RequestParam(defaultValue = "") String q) {
-        return books.search("") /* TODO pass the query */;
+        return books.search(q);
     }
 }

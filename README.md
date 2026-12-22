@@ -1,20 +1,12 @@
 # Day 05 · Follow a GET request
 
-**Exercise** · Week 1 · 3 hours · [Course guide](GUIDE.md)
+**Reference solution** · Week 1 · 3 hours · [Course guide](GUIDE.md)
 
 How does a URL become a Java method argument and then JSON?
 
 Prerequisite — the concepts from `day-04/spring-boot`. By the end, demonstrate the behavior in `WebTest` and explain the result.
 
-1. Save any work from the previous day. From the repository root, start a personal branch for this lesson. If it already exists, switch to it directly.
-
-```sh
-git switch day-05/spring-web-mvc
-git switch -c student/day-05
-./mvnw -v
-```
-
-2. Read the named test and run it before editing. A failing starter is expected. Use the [setup and troubleshooting guide](GUIDE.md) if the toolchain fails. Windows users should substitute `.\mvnw.cmd` for `./mvnw`.
+Check out `git switch day-05/spring-web-mvc-solution` from a clean tree. To inspect the changes without switching, run `git diff day-05/spring-web-mvc day-05/spring-web-mvc-solution -- src pom.xml library.http`. Windows uses `.\mvnw.cmd` instead of `./mvnw`.
 
 ## Understand the design · 30 min
 
@@ -77,18 +69,16 @@ The focused check and full build must both pass. Read the assertion values in [W
 
 Why import two beans in a controller slice?
 
-- [ ] I can explain the result in my own words.
-- [ ] I added a test or demonstration beyond the supplied case.
-- [ ] The full build passes and I have saved my work.
+**Answer** — The slice limits component scanning. Import supplies the real collaborators for this small example.
 
-```sh
-git status
-git add src
-git add -u
-git commit -m "Complete day 05"
-git diff HEAD day-05/spring-web-mvc-solution -- src pom.xml library.http
+Inspect [the change](src/main/java/com/example/library/controller/BookController.java). The relevant excerpt is shown below.
+
+```java
+    @GetMapping
+    public List<Book> list(@RequestParam(defaultValue = "") String q) {
+        return books.search(q);
+    }
+}
 ```
-
-Stage any new source files with `git add src` before committing. Check the solution README for the review answer.
 
 [Further reading](https://docs.spring.io/spring-framework/reference/web/webmvc.html) · Next lesson — `git switch day-06/postgres-containers`

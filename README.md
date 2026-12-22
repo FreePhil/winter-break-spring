@@ -1,20 +1,12 @@
 # Day 08 · Map shared authors and physical copies
 
-**Exercise** · Week 2 · 3 hours · [Course guide](GUIDE.md)
+**Reference solution** · Week 2 · 3 hours · [Course guide](GUIDE.md)
 
 How can three people write one book and one person write several books?
 
 Prerequisite — the concepts from `day-07/jpa-basics`. By the end, demonstrate the behavior in `MappingIT` and explain the result.
 
-1. Save any work from the previous day. From the repository root, start a personal branch for this lesson. If it already exists, switch to it directly.
-
-```sh
-git switch day-08/book-authors
-git switch -c student/day-08
-./mvnw -v
-```
-
-2. Read the named test and run it before editing. A failing starter is expected. Use the [setup and troubleshooting guide](GUIDE.md) if the toolchain fails. Windows users should substitute `.\mvnw.cmd` for `./mvnw`.
+Check out `git switch day-08/book-authors-solution` from a clean tree. To inspect the changes without switching, run `git diff day-08/book-authors day-08/book-authors-solution -- src pom.xml library.http`. Windows uses `.\mvnw.cmd` instead of `./mvnw`.
 
 ## Understand the design · 30 min
 
@@ -81,18 +73,16 @@ The focused check and full build must both pass. Read the assertion values in [M
 
 Why does changing the inverse side alone lose an association?
 
-- [ ] I can explain the result in my own words.
-- [ ] I added a test or demonstration beyond the supplied case.
-- [ ] The full build passes and I have saved my work.
+**Answer** — Hibernate writes join rows from the owning collection. Keep both Java collections synchronized if you read them before reloading.
 
-```sh
-git status
-git add src
-git add -u
-git commit -m "Complete day 08"
-git diff HEAD day-08/book-authors-solution -- src pom.xml library.http
+Inspect [the change](src/main/java/com/example/library/entity/Author.java). The relevant excerpt is shown below.
+
+```java
+    @Column(nullable = false)
+    public String name;
+    @ManyToMany(mappedBy = "authors")
+    public Set<Book> books = new LinkedHashSet<>();
+
 ```
-
-Stage any new source files with `git add src` before committing. Check the solution README for the review answer.
 
 [Further reading](https://jakarta.ee/specifications/persistence/) · Next lesson — `git switch day-09/loan-history`

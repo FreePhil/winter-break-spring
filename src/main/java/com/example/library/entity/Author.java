@@ -10,7 +10,7 @@ public class Author {
     public Long id;
     @Column(nullable = false)
     public String name;
-    @ManyToMany(mappedBy = "TODO")
+    @ManyToMany(mappedBy = "authors")
     public Set<Book> books = new LinkedHashSet<>();
 
     protected Author() {}

@@ -6,11 +6,31 @@ Build a library REST API in **20 three-hour labs**. Begin with plain Java 25, as
 
 ## Prepare your machine
 
-1. Install a full JDK 25. Set JAVA_HOME to that JDK. Run `java -version`, `javac -version` and `git --version`. Open the repository root in IntelliJ IDEA, select JDK 25 and import pom.xml after switching to a lesson.
+1. Install a full JDK 25. Set JAVA_HOME to that JDK. Run `java -version`, `javac -version` and `git --version`. After switching to a lesson, open the folder containing `pom.xml` in VS Code or IntelliJ IDEA and select JDK 25.
 2. Start with a clean Git working tree. Commit your attempts on personal branches. Every new lab contains the previous solution or its working parts adapted to today’s design. You can start a new day without merging yesterday’s work.
 3. Use the checked-in Maven Wrapper. On Windows PowerShell use `.\mvnw.cmd` wherever this guide shows `./mvnw`. The first run needs internet access. The wrapper installs Maven 3.9.12 automatically.
 4. From day 6, start Docker Desktop in Linux container mode or Docker Engine with Compose. Check `docker info` and `docker compose version`. Tests use temporary PostgreSQL containers. Manual work uses a dedicated Compose service on 127.0.0.1 port 55432.
 5. This is a local teaching environment. Keep the database URL and credentials dedicated to this course. Days 7–9 create and drop tables. Never point them at another database. Stop the application before changing branches. From day 10, Flyway manages the schema. If you skipped a clean shutdown, stop the old Compose project and use a new project name, for example `docker compose -p library10 up -d --wait`. Use that same project name for subsequent Compose commands.
+
+## Visual Studio Code
+
+Install [VS Code](https://code.visualstudio.com/download). Open **Extensions** with Ctrl+Shift+X (Cmd+Shift+X on macOS). Start with the Java pack. Add the other extensions as you reach the relevant lessons.
+
+| Extension | When to install | What you can do |
+|---|---|---|
+| [Extension Pack for Java](https://marketplace.visualstudio.com/items?itemName=vscjava.vscode-java-pack) | Day 1 | Import Maven projects, debug Java and run JUnit tests. |
+| [Spring Boot Extension Pack](https://marketplace.visualstudio.com/items?itemName=vmware.vscode-boot-dev-pack) | Day 4 | Navigate Spring beans and launch apps from the Boot dashboard. |
+| [REST Client](https://marketplace.visualstudio.com/items?itemName=humao.rest-client) | Day 5 | Send requests from `library.http` and inspect responses. |
+| [Container Tools](https://marketplace.visualstudio.com/items?itemName=ms-azuretools.vscode-containers) | Optional from day 6 | Inspect the database container and its logs. Docker must also be running. |
+| [YAML](https://marketplace.visualstudio.com/items?itemName=redhat.vscode-yaml) | Optional from day 4 | Check indentation and syntax in `application.yaml`. |
+| [PostgreSQL](https://marketplace.visualstudio.com/items?itemName=ms-ossdata.vscode-pgsql) | Optional from day 6 | Explore tables and run SQL against the local development database. |
+| [GitLens](https://marketplace.visualstudio.com/items?itemName=eamodio.gitlens) | Optional | Compare your changes with a solution branch and explore commit history. |
+
+1. Switch to a lesson branch before opening the project. The `main` branch contains the course guide. Each lesson contains its own `pom.xml`.
+2. Choose **File → Open Folder** and select the folder containing `pom.xml`, or run `code .` from that folder. Allow the Java extension to import the project. If VS Code asks to synchronize Maven changes after a branch switch, accept.
+3. In the Command Palette, run **Java: Configure Java Runtime** and check that the project uses JDK 25. In **Terminal → New Terminal**, run `.\mvnw.cmd -v` on Windows or `./mvnw -v` on macOS and Linux. Confirm that Maven also reports Java 25.
+4. Use the **Testing** view to run or debug individual JUnit tests. For the complete build, run `.\mvnw.cmd clean verify` or `./mvnw clean verify` in the terminal. Start Docker first from day 6 onward.
+5. From day 5, start the server as described in the lesson. Open `library.http` and click **Send Request** above a request. Run requests in order and substitute the IDs returned by the server.
 
 ## Your first build
 

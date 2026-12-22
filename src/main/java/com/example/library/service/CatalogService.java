@@ -28,7 +28,7 @@ public class CatalogService {
     private View view(Book book) {
         return new View(book.id, book.isbn, book.title,
             book.authors.stream().map(a -> a.name).sorted().toList(),
-            book.copies.stream().filter(c -> true /* TODO filter by availability */).map(c -> c.id).toList());
+            book.copies.stream().filter(c -> c.state == BookCopy.State.AVAILABLE).map(c -> c.id).toList());
     }
 
     public List<View> search(String q, int page) {

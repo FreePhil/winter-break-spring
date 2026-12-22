@@ -1,20 +1,12 @@
 # Day 13 · Separate JSON from the object graph
 
-**Exercise** · Week 3 · 3 hours · [Course guide](GUIDE.md)
+**Reference solution** · Week 3 · 3 hours · [Course guide](GUIDE.md)
 
 What would happen if every author serialized all their books recursively?
 
 Prerequisite — the concepts from `day-12/transactions`. By the end, demonstrate the behavior in `CatalogTest` and explain the result.
 
-1. Save any work from the previous day. From the repository root, start a personal branch for this lesson. If it already exists, switch to it directly.
-
-```sh
-git switch day-13/dto-validation
-git switch -c student/day-13
-./mvnw -v
-```
-
-2. Read the named test and run it before editing. A failing starter is expected. Use the [setup and troubleshooting guide](GUIDE.md) if the toolchain fails. Windows users should substitute `.\mvnw.cmd` for `./mvnw`.
+Check out `git switch day-13/dto-validation-solution` from a clean tree. To inspect the changes without switching, run `git diff day-13/dto-validation day-13/dto-validation-solution -- src pom.xml library.http`. Windows uses `.\mvnw.cmd` instead of `./mvnw`.
 
 ## Understand the design · 30 min
 
@@ -79,18 +71,16 @@ The focused check and full build must both pass. Read the assertion values in [C
 
 Why keep a DTO when it repeats some entity fields?
 
-- [ ] I can explain the result in my own words.
-- [ ] I added a test or demonstration beyond the supplied case.
-- [ ] The full build passes and I have saved my work.
+**Answer** — It makes the external contract explicit and prevents a new persistence field from becoming public automatically.
 
-```sh
-git status
-git add src
-git add -u
-git commit -m "Complete day 13"
-git diff HEAD day-13/dto-validation-solution -- src pom.xml library.http
+Inspect [the change](src/main/java/com/example/library/service/CatalogService.java). The relevant excerpt is shown below.
+
+```java
+        return new View(book.id, book.isbn, book.title,
+            book.authors.stream().map(a -> a.name).sorted().toList(),
+            book.copies.stream().filter(c -> c.state == BookCopy.State.AVAILABLE).map(c -> c.id).toList());
+    }
+
 ```
-
-Stage any new source files with `git add src` before committing. Check the solution README for the review answer.
 
 [Further reading](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-validation.html) · Next lesson — `git switch day-14/rest-errors`

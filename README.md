@@ -43,6 +43,55 @@ git switch -c student/day-01
 
 The first run should report a title with unwanted spaces. Open README.md on that branch, find TODO in Book.java, fix it and run `./mvnw clean verify`. Save changes with `git add src` and `git commit -m "Complete day 01"`. Compare with `git diff HEAD day-01/maven-basics-solution -- src`. Use `git show day-01/maven-basics-solution:README.md` to read the answer without switching.
 
+## Create a project with Spring Initializr
+
+**Optional Day 4 lab** · [Spring Initializr](https://start.spring.io/) generates a starter project from a few choices. The lesson branches already contain everything you need for the course. Extract this practice project **outside the course repository** so you can compare the two projects side by side.
+
+### 1. Choose the project settings
+
+Open [start.spring.io](https://start.spring.io/) and enter the following values.
+
+| Field | Value |
+|---|---|
+| Project | Maven |
+| Language | Java |
+| Spring Boot | `4.2.1` |
+| Group | `com.example` |
+| Artifact and Name | `library` for both |
+| Description | Spring Boot Library Academy |
+| Package name | `com.example.library` |
+| Packaging | Jar |
+| Configuration | YAML |
+| Java | 25 |
+
+Leave **Dependencies** empty for Day 4. Initializr includes the core Spring Boot starter and test starter automatically. If the site no longer lists 4.2.1, use the existing `day-04/spring-boot` branch for the exact course version.
+
+### 2. Generate and inspect the project
+
+1. Click **Generate** and extract `library.zip` into a separate practice folder.
+2. In VS Code, choose **File → Open Folder** and open the extracted `library` folder containing `pom.xml`. Wait for the Maven import to finish.
+3. Open `pom.xml`. Find the Spring Boot parent version and the `java.version` property. The separate `0.0.1-SNAPSHOT` version identifies your own application.
+4. Find `LibraryApplication.java` under `src/main/java/com/example/library`. Its `main` method starts Spring. Open `src/main/resources/application.yaml` to see the application name, then find `LibraryApplicationTests.java` under `src/test/java`.
+
+### 3. Test and run the starter
+
+Open **Terminal → New Terminal** in the generated project. On Windows PowerShell, run these commands.
+
+```powershell
+.\mvnw.cmd test
+.\mvnw.cmd spring-boot:run
+```
+
+On macOS or Linux, use `./mvnw test` and `./mvnw spring-boot:run`.
+
+Look for `BUILD SUCCESS` after the test and `Started LibraryApplication` during startup. The Day 4 application exits normally because it has no web server.
+
+### 4. Try the Day 5 variation
+
+Return to Initializr, keep the same settings and choose **Add Dependencies → Spring Web**. Generate a second project and extract it into a different folder. Compare the two POMs and look for `spring-boot-starter-webmvc`. Run the second project with the same commands. The embedded server now keeps the application running. A 404 at `http://localhost:8080/` is expected until you add a controller for that path.
+
+Stop the server with Ctrl+C and reopen the course repository to continue the lessons. For a worked example, see Spring’s [Building an Application with Spring Boot](https://spring.io/guides/gs/spring-boot/) guide.
+
 ## Run the finished application
 
 After saving any work, use the commands below to explore the complete solution. Skip this until after day 20 if you prefer to avoid spoilers.
